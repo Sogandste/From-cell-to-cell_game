@@ -3538,6 +3538,7 @@ const STATE = {
   guideReturn: "menu",
   guideOpen: false,
   highScore: 0,
+  openingPathway: "exosome",
   soundOn: true,
   musicOn: true,
   runId: 0,
@@ -3845,19 +3846,122 @@ function leagueRows(S) {
   return { rows, foot, curRank: S.ranks[curIdx].label };
 }
 
-const MENU_MICROGRAPH = {
-  fa: { task: "برای فرستادن اولین پیام RNA، یک اگزوزوم بساز.", subject: "وزیکول‌های خارج‌سلولیِ تیموس انسان", method: "میکروسکوپ الکترونی عبوری" },
-  en: { task: "Make an exosome to send your first RNA message.", subject: "Extracellular vesicles from the human thymus", method: "Transmission electron micrograph" },
-  fr: { task: "Fabrique un exosome pour envoyer ton premier message ARN.", subject: "Vésicules extracellulaires du thymus humain", method: "Micrographie électronique en transmission" },
+const MENU_DELIVERY_PATHS = ["exosome", "ectosome"];
+const MENU_DELIVERY = {
+  fa: {
+    task: "یک سلول منتظر پیام RNA است.", choose: "روش ارسال", source: "سلول فرستنده", target: "سلول منتظر پیام",
+    dispatch: "ارسال پیام و شروع بازی", enter: "چیدن مسیر در میدان", science: "پشت بازی",
+    benefits: ["امتیاز بیشتر", "ساخت سریع‌تر"], subject: "وزیکول‌های خارج‌سلولیِ تیموس انسان",
+    method: "میکروسکوپ الکترونی عبوری",
+  },
+  en: {
+    task: "A cell is waiting for an RNA message.", choose: "Delivery method", source: "Sending cell", target: "Waiting cell",
+    dispatch: "Send and start playing", enter: "Set up in the field", science: "Behind the game",
+    benefits: ["More points", "Faster to build"], subject: "Extracellular vesicles from the human thymus",
+    method: "Transmission electron micrograph",
+  },
+  fr: {
+    task: "Une cellule attend un message ARN.", choose: "Mode d’envoi", source: "Cellule émettrice", target: "Cellule en attente",
+    dispatch: "Envoyer et jouer", enter: "Préparer sur le terrain", science: "Derrière le jeu",
+    benefits: ["Plus de points", "Fabrication plus rapide"], subject: "Vésicules extracellulaires du thymus humain",
+    method: "Micrographie électronique en transmission",
+  },
 };
+
+/* A static diagram of the first delivery, redrawn only when the pathway changes. */
+function drawOpeningDelivery(canvas, pathway) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const { width, height } = canvas;
+  ctx.fillStyle = "#d8e9de";
+  ctx.fillRect(0, 0, width, height);
+  for (let x = 20; x < width; x += 38) {
+    for (let y = 18; y < height; y += 38) {
+      ctx.fillStyle = "#aac9bb";
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+
+  function ellipse(x, y, a, b, fill, angle = 0) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, a, b, angle, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  function cell(x, y, radius, profile, colors) {
+    const membrane = new Path2D();
+    for (let i = 0; i <= 80; i++) {
+      const a = i * Math.PI / 40;
+      const r = radius * (1 + .067 * Math.sin(3 * a + profile) + .038 * Math.cos(7 * a + profile));
+      const px = x + r * Math.cos(a);
+      const py = y + .84 * r * Math.sin(a);
+      if (i === 0) membrane.moveTo(px, py);
+      else membrane.lineTo(px, py);
+    }
+    membrane.closePath();
+    ctx.fillStyle = colors.body;
+    ctx.fill(membrane);
+    ctx.strokeStyle = colors.edge;
+    ctx.lineWidth = 5;
+    ctx.stroke(membrane);
+    ctx.save();
+    ctx.clip(membrane);
+    ctx.strokeStyle = colors.stipple;
+    ctx.lineWidth = 1.6;
+    for (let i = -150; i < 245; i += 9) {
+      ctx.beginPath();
+      ctx.moveTo(x + i, y - 120);
+      ctx.lineTo(x + i - 130, y + 120);
+      ctx.stroke();
+    }
+    for (const [dx, dy, angle] of [[-.42, -.32, -.6], [.42, .27, .7], [.48, -.35, -.27], [-.36, .44, .1]]) {
+      ellipse(x + dx * radius, y + dy * radius, radius * .15, radius * .061, colors.edge, angle);
+      ellipse(x + dx * radius, y + dy * radius, radius * .096, radius * .023, colors.body, angle);
+    }
+    ellipse(x - radius * .08, y - radius * .03, radius * .32, radius * .25, colors.edge, -.28);
+    ellipse(x - radius * .14, y - radius * .07, radius * .11, radius * .075, colors.nucleus, -.32);
+    ctx.restore();
+  }
+
+  const fast = pathway === "ectosome";
+  const line = fast ? "#b06337" : "#326959";
+  const path = new Path2D(fast ? "M250 185 Q470 112 711 174" : "M250 185 C389 67 529 265 711 174");
+  ctx.setLineDash([9, 15]);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = line;
+  ctx.stroke(path);
+  ctx.setLineDash([]);
+  for (const [x, y] of [[349, 161], [669, 169]]) {
+    ctx.beginPath();
+    ctx.moveTo(x - 10, y - 9);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x - 10, y + 9);
+    ctx.stroke();
+  }
+  cell(163, 187, 109, .4, { body: "#70a895", edge: "#28594c", stipple: "#28594c69", nucleus: "#bcd3a4" });
+  cell(795, 178, 102, 3.2, { body: "#cbb98a", edge: "#725d3c", stipple: "#725d3c55", nucleus: "#e8d8a8" });
+
+  const messageY = fast ? 149 : 172;
+  ellipse(478, messageY, 42, 42, line);
+  ellipse(478, messageY, 36, 36, "#fff0c8");
+  ctx.beginPath();
+  ctx.moveTo(455, messageY + 9);
+  ctx.bezierCurveTo(469, messageY - 38, 481, messageY + 34, 501, messageY - 11);
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.stroke();
+}
 
 function renderMenu() {
   const lang = STATE.lang;
   const S = STR[lang];
+  const copy = MENU_DELIVERY[lang];
   const league = leagueRows(S);
-  const photo = MENU_MICROGRAPH[lang];
   const menu = document.getElementById("menuContent");
   const leagueOpen = document.getElementById("menuLeague")?.open;
+  const scienceOpen = document.getElementById("menuScience")?.open;
   const focusedId = menu.contains(document.activeElement) ? document.activeElement.id : null;
   menu.innerHTML = `
     <header class="notebook-header">
@@ -3868,18 +3972,32 @@ function renderMenu() {
         <button type="button" id="btnMusicMenu" aria-label="${S.common.music}" aria-pressed="${STATE.musicOn}">${icon("music", 16)}</button>
       </div>
     </header>
-    <div class="notebook-entry">
-      <p class="notebook-lead">${photo.task}</p>
-      <button type="button" class="notebook-start" id="btnStart">${S.common.start}</button>
-    </div>
-    <figure class="notebook-figure">
-      <img src="vesicle-micrograph.png" width="960" height="475" alt="${photo.subject} · ${photo.method}">
-      <figcaption>
-        <span>${photo.subject} · ${photo.method}</span>
-        <small><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0067554" target="_blank" rel="noopener noreferrer"><bdi>Skogberg et al., 2013</bdi></a> ·
-          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small>
-      </figcaption>
-    </figure>
+    <section class="delivery-stage" aria-label="${copy.task}">
+      <p class="delivery-task">${copy.task}</p>
+      <figure class="delivery-map" dir="ltr">
+        <canvas id="openingDeliveryMap" width="960" height="320" aria-hidden="true"></canvas>
+        <figcaption><span>${copy.source}</span><bdi>${S.guide.tagRna}</bdi><span>${copy.target}</span></figcaption>
+      </figure>
+      <div class="delivery-panel">
+        <fieldset class="delivery-choice">
+          <legend>${copy.choose}</legend>
+          <div class="delivery-paths">
+            ${MENU_DELIVERY_PATHS.map((kind, index) => {
+              const route = getPathway(kind);
+              return `<label class="delivery-option">
+                <input type="radio" name="openingPathway" id="opening-${kind}" value="${kind}" ${STATE.openingPathway === kind ? "checked" : ""}>
+                <span><strong>${route.name[lang].split(" · ")[0]}</strong>
+                <small>${copy.benefits[index]} · <bdi>${faNum(route.atpCost, lang)} ATP</bdi></small></span>
+              </label>`;
+            }).join("")}
+          </div>
+        </fieldset>
+        <div class="delivery-start">
+          <button type="button" class="notebook-start" id="btnDispatch">${copy.dispatch}</button>
+          <button type="button" class="delivery-enter" id="btnStart">${copy.enter}</button>
+        </div>
+      </div>
+    </section>
     <div class="notebook-reference">
       <button type="button" class="notebook-guide" id="btnGuideMenu">${S.menu.courseCta} <small>${courseProgressText()}</small></button>
       <details class="notebook-league" id="menuLeague"${leagueOpen ? " open" : ""}>
@@ -3888,17 +4006,40 @@ function renderMenu() {
         <table class="notebook-rank"><tbody>${league.rows}</tbody></table>
       </details>
     </div>
-    <footer class="notebook-credit">${S.meta.credit}</footer>`;
-  document.getElementById("btnStart").onclick = () => {
+    <details class="notebook-science" id="menuScience"${scienceOpen ? " open" : ""}>
+      <summary>${copy.science}</summary>
+      <p>${S.meta.credit}</p>
+      <figure class="notebook-figure">
+        <img src="vesicle-micrograph.png" width="960" height="475" alt="${copy.subject} · ${copy.method}" loading="lazy">
+        <figcaption>
+          <span>${copy.subject} · ${copy.method}</span>
+          <small><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0067554"><bdi>Skogberg et al., 2013</bdi></a> ·
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+        </figcaption>
+      </figure>
+    </details>`;
+  const canvas = document.getElementById("openingDeliveryMap");
+  drawOpeningDelivery(canvas, STATE.openingPathway);
+  menu.querySelectorAll('input[name="openingPathway"]').forEach((input) => {
+    input.onchange = () => {
+      STATE.openingPathway = input.value;
+      drawOpeningDelivery(canvas, input.value);
+    };
+  });
+  const enter = (pathway) => {
     sfx.unlock(); sfx.click(); sfx.setMusic(STATE.musicOn && STATE.soundOn);
     startRun();
+    if (pathway) GAME.launch(pathway);
   };
+  document.getElementById("btnDispatch").onclick = () => enter(STATE.openingPathway);
+  document.getElementById("btnStart").onclick = () => enter();
   document.getElementById("btnGuideMenu").onclick = () => {
     sfx.unlock(); sfx.click(); STATE.guideReturn = "menu"; openGuide();
   };
   document.getElementById("btnLangMenu").onclick = () => { sfx.unlock(); sfx.click(); toggleLang(); };
-  document.getElementById("btnSfxMenu").onclick = () => { sfx.unlock(); toggleSound(); };
-  document.getElementById("btnMusicMenu").onclick = () => { sfx.unlock(); toggleMusic(); };
+  document.getElementById("btnSfxMenu").onclick = () => { sfx.unlock(); sfx.click(); toggleSound(); };
+  document.getElementById("btnMusicMenu").onclick = () => { sfx.unlock(); sfx.click(); toggleMusic(); };
+  if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
 }
 
 /* ═══════════ GAME HOST ═══════════ */
