@@ -1,0 +1,85 @@
+/* The notebook cover and the controls for the opening delivery. */
+#viewMenu {
+  color: #233e32;
+  background: #f2ecdc;
+  background-image: repeating-linear-gradient(0deg, #70574708 0 1px, transparent 1px 5px);
+  overflow: auto;
+}
+#viewMenu .menu-shell { max-width: 1280px; margin: auto; padding: 18px clamp(18px, 5vw, 72px) 25px; }
+.notebook-header { padding-block: 4px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #acaa93; }
+.notebook-brand { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 750; }
+.notebook-controls { display: flex; align-items: center; gap: 6px; }
+.notebook-controls button { display: inline-flex; gap: 5px; align-items: center; justify-content: center; padding-inline: 8px; min-width: 38px; min-height: 38px; }
+.notebook-controls button:is(:hover, :focus-visible) { background: #dcdac6; }
+.notebook-controls button[aria-pressed="false"] { opacity: .58; }
+.notebook-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(20px, 5.2vw, 76px); padding-block: clamp(24px, 5vw, 70px); }
+.notebook-title { color: #1d392d; font-size: clamp(2.6rem, 6vw, 6rem); font-weight: 850; line-height: 1.13; margin: 0; text-wrap: balance; }
+:lang(en) .notebook-title, :lang(fr) .notebook-title { font-family: Georgia, serif; font-weight: 700; }
+.notebook-lead { color: #4b594b; font-size: clamp(.98rem, 1.4vw, 1.15rem); line-height: 1.9; margin: 18px 0 24px; max-width: 34ch; }
+.notebook-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 14px; }
+.notebook-actions button { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 17px; font-weight: 750; color: #233e32; }
+.notebook-actions .notebook-start { color: #fff8e7; background: #28523f; }
+.notebook-actions .notebook-start:hover { background: #1d4031; }
+.notebook-actions .notebook-guide { border: 1px solid #a6a891; }
+.notebook-actions .notebook-guide:hover { background: #e4e0cd; }
+.notebook-figure { margin: 0; border: 1px solid #8e9b86; padding: 8px; background: #e9e5d1; min-width: 0; }
+.notebook-figure canvas { display: block; width: 100%; aspect-ratio: 1.43; background: #dde4cd; }
+.notebook-figure figcaption { padding: 8px 5px 1px; color: #47574a; font-size: .79rem; }
+.notebook-appendix { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px 36px; border-top: 1px solid #acaa93; padding-block: 12px; }
+.notebook-appendix h2, .notebook-appendix summary { color: #243d32; font-size: .97rem; font-weight: 750; }
+.notebook-key { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 9px 0 0; }
+.notebook-key li { display: grid; align-content: start; gap: 3px; justify-items: start; font-size: .79rem; min-width: 0; }
+.notebook-key small, .notebook-score { color: #525a4b; font-size: .77rem; }
+.notebook-appendix summary { cursor: pointer; }
+.notebook-rank { width: 100%; margin-top: 8px; font-size: .8rem; border-collapse: collapse; }
+.notebook-rank td { padding: 5px; border-bottom: 1px solid #b7b49f; }
+.notebook-rank td:last-child { text-align: end; }
+.notebook-rank .you { background: #d9e0ca; font-weight: 760; }
+.notebook-credit { border-top: 1px solid #acaa93; color: #5c5b4b; margin-top: 11px; padding-top: 12px; font-size: .76rem; line-height: 1.65; }
+#viewMenu button:focus-visible, #viewMenu summary:focus-visible, .opening-note button:focus-visible { outline: 2px solid #9a4f30; outline-offset: 3px; }
+
+#viewGame { background: #111e1c; }
+#viewGame .ev-glass { background: #172a26; border-color: #476253; box-shadow: none; backdrop-filter: none; }
+#viewGame .ev-pathbtn { background: #172a26; box-shadow: none; backdrop-filter: none; }
+#viewGame .ev-pathbtn.first-dispatch { outline: 2px solid #f3cf83; outline-offset: -3px; }
+#viewGame .toast { backdrop-filter: none; background: #1c302a; }
+#viewGame [hidden] { display: none; }
+.bb-cargo [data-cargo] .dot { background: currentColor; opacity: .22; }
+.bb-cargo [data-cargo] .dot.filled { opacity: .95; }
+.opening-note { position: absolute; inset-block-start: max(66px, calc(env(safe-area-inset-top) + 60px)); inset-inline-start: 14px; z-index: 20; display: flex; align-items: center; gap: 5px; max-width: min(390px, calc(100vw - 28px)); padding: 4px 12px; background: #ede3c8; color: #243b2f; border-inline-start: 3px solid #b7794b; box-shadow: 0 2px 6px #101b1a66; }
+.opening-note p { font-size: .81rem; font-weight: 680; margin: 0; line-height: 1.55; }
+.opening-note button { inline-size: 34px; block-size: 36px; flex: 0 0 34px; font-size: 1.25rem; }
+@media (max-width: 740px) {
+  .notebook-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .notebook-lead { margin-block: 10px 14px; }
+  .notebook-appendix { grid-template-columns: 1fr; }
+  .opening-note { inset-block-start: 83px; }
+}
+@media (max-height: 470px) {
+  .opening-note { inset-block-start: 54px; }
+  .opening-note button { block-size: 31px; }
+}
+@media (pointer: coarse), (max-width: 700px), (prefers-reduced-motion: reduce) {
+  #viewGame .pb-dim, #viewGame .ev-modal-overlay { backdrop-filter: none; }
+}
+
+#viewGame:has(.opening-note:not([hidden])) #toastStack { top: 135px; }
+@media (max-width: 639px) {
+  #topbar .tb-score { position: relative; flex: 0 0 60px; padding: 6px 7px; text-align: center; }
+  #topbar .tb-score .val { font-size: 15px; overflow-wrap: anywhere; }
+  #topbar .tb-comborow { position: absolute; inset-block-start: 100%; inset-inline-start: 0; height: auto; overflow: visible; }
+  #topbar .tb-combo { white-space: nowrap; }
+  #topbar .tb-combo .bar { display: none; }
+  #topbar .tb-right { flex: 1 1 auto; min-width: 0; justify-content: space-between; gap: 5px; }
+  #topbar .tb-vital { padding: 6px 7px; min-width: 0; }
+  #topbar .tb-vital .bar { width: clamp(44px, 16vw, 82px); }
+  #topbar .tb-vital .lbl { white-space: nowrap; font-size: 8px; }
+  #topbar .tb-vital .row { gap: 3px; }
+  #topbar .tb-ctl { padding: 2px; gap: 1px; }
+  #topbar .tb-ctl button { min-width: 31px; min-height: 34px; }
+}
+@media (max-height: 470px) {
+  #bottombar .ev-pathbtn { min-height: 44px; padding: 3px 4px; }
+  #bottombar .ev-pathbtn .pb-glyph svg { width: 20px; height: 20px; }
+  #bottombar .bb-res { padding-block: 4px; }
+}
