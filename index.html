@@ -504,7 +504,7 @@ tr.you .lg-mini{border-color:rgba(155,225,255,.55);box-shadow:0 0 12px rgba(103,
 
 <!-- ============ GAME ============ -->
 <main class="view" id="viewGame">
-  <header id="topbar"></header>
+  <header id="topbar" class="game-hud"></header>
   <aside class="opening-note" id="openingHint" hidden><p aria-live="polite"></p><button class="game-action" type="button">×</button></aside>
   <div class="cell-workspace">
     <div class="cell-board" id="cellBoard">
@@ -512,7 +512,7 @@ tr.you .lg-mini{border-color:rgba(155,225,255,.55);box-shadow:0 0 12px rgba(103,
       <div id="toastStack" role="status"></div>
       <div id="phaseBanner"></div>
     </div>
-    <aside id="cellDossier"></aside>
+    <aside id="cellDossier" hidden></aside>
   </div>
   <footer id="bottombar"></footer>
   <div id="modalLayer"></div>
@@ -2136,6 +2136,7 @@ class EvEngine {
       }
     }
     this.buildEcm();
+    this.tissueLight = null;
   }
 
   seedWorld() {
@@ -2846,8 +2847,16 @@ class EvEngine {
       const m = this.shakeMag * (this.shakeT / 0.45);
       ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
     }
-    /* background */
-    ctx.fillStyle = "#182c27";
+    if (!this.tissueLight) {
+      const centerX = this.W * 0.53;
+      const centerY = this.H * 0.49;
+      const wash = ctx.createRadialGradient(centerX, centerY, 8, centerX, centerY, Math.hypot(centerX, centerY));
+      wash.addColorStop(0, "#264940");
+      wash.addColorStop(0.6, "#182c27");
+      wash.addColorStop(1, "#182c27");
+      this.tissueLight = wash;
+    }
+    ctx.fillStyle = this.tissueLight;
     ctx.fillRect(0, 0, this.W, this.H);
     const comboCol = this.combo >= 5 ? "#9BE1FF" : "#6eafa0";
 
@@ -2966,6 +2975,10 @@ class EvEngine {
     c.height = Math.max(420, Math.floor(this.H));
     const x = c.getContext("2d");
     if (!x) return;
+    x.fillStyle = "rgba(147,204,182,0.07)";
+    for (let cy = 15; cy < c.height; cy += 22) {
+      for (let cx = 15; cx < c.width; cx += 22) x.fillRect(cx, cy, 1, 1);
+    }
     /* collagen fibers */
     for (let i = 0; i < 11; i++) {
       const y0 = Math.random() * c.height;
@@ -3010,13 +3023,18 @@ class EvEngine {
     const R = tg.r * scale * pulse;
     ctx.save();
     ctx.globalAlpha = alpha;
-    /* target cell body */
+    const highlighted = tg.state === "active" && (tg.id === this.pinned || tg.id === this.openingTargetId);
+    if (highlighted && !this.lowDetail) {
+      ctx.shadowColor = "#98d9b0a0";
+      ctx.shadowBlur = 12;
+    }
     ctx.fillStyle = tg.id === this.openingTargetId ? "#305e53" : "#293e3b";
     this.blobPath(ctx, tg.x, tg.y, R, 0.03, t * 0.7 + tg.seed);
     ctx.fill();
     ctx.strokeStyle = tg.state === "failed" ? "#e69a87" : "#7db8a9";
     ctx.lineWidth = 1.6;
     ctx.stroke();
+    ctx.shadowBlur = 0;
     /* nucleus */
     ctx.fillStyle = "#48796e";
     ctx.beginPath();
@@ -3208,7 +3226,8 @@ class EvEngine {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     const glow = ctx.createRadialGradient(v.x, v.y, 1, v.x, v.y, v.r * 2.6);
-    glow.addColorStop(0, this.rgba(info.color, 0.5));
+    glow.addColorStop(0, this.rgba(info.color, v.cargo === "rna" ? 0.66 : 0.45));
+    glow.addColorStop(.58, this.rgba(info.color, 0.12));
     glow.addColorStop(1, this.rgba(info.color, 0));
     ctx.fillStyle = glow;
     ctx.beginPath();
@@ -3841,7 +3860,11 @@ function drawOpeningDelivery(canvas) {
       else membrane.lineTo(px, py);
     }
     membrane.closePath();
-    ctx.fillStyle = colors.body;
+    const light = ctx.createLinearGradient(x - radius, y - radius, x + radius * .5, y + radius);
+    light.addColorStop(0, colors.nucleus);
+    light.addColorStop(.58, colors.body);
+    light.addColorStop(1, colors.edge);
+    ctx.fillStyle = light;
     ctx.fill(membrane);
     ctx.strokeStyle = colors.edge;
     ctx.lineWidth = 5;
@@ -3895,6 +3918,27 @@ function drawOpeningDelivery(canvas) {
   ctx.stroke();
 }
 
+const GAME_LANGUAGES = { fa: "فارسی", en: "English", fr: "Français" };
+const LANGUAGE_LABELS = { fa: "زبان بازی", en: "Game language", fr: "Langue du jeu" };
+
+function languageSelector(id) {
+  return `<div id="${id}" class="game-language" dir="ltr" role="group" aria-label="${LANGUAGE_LABELS[STATE.lang]}">
+    ${Object.entries(GAME_LANGUAGES).map(([code, name]) =>
+      `<button id="${id}-${code}" type="button" data-language="${code}" aria-label="${name}" aria-pressed="${STATE.lang === code}">${code.toUpperCase()}</button>`).join("")}
+  </div>`;
+}
+
+function bindLanguageSelector(id) {
+  document.getElementById(id).onclick = (event) => {
+    const language = event.target.closest("[data-language]")?.dataset.language;
+    if (!language || language === STATE.lang) return;
+    sfx.unlock();
+    sfx.click();
+    setLanguage(language);
+    document.getElementById(`${id}-${language}`)?.focus({ preventScroll: true });
+  };
+}
+
 function renderMenu() {
   const lang = STATE.lang;
   const S = STR[lang];
@@ -3908,13 +3952,13 @@ function renderMenu() {
   const toggleLabel = (label, active) => `${label}<span aria-hidden="true">${active ? S.common.on : S.common.off}</span>`;
   menu.innerHTML = `
     <div class="notebook-controls">
-      <button type="button" id="btnLangMenu">${S.common.language}</button>
+      ${languageSelector("btnLangMenu")}
     </div>
     <div class="delivery-stage">
       <h1 class="notebook-title">${S.meta.title}</h1>
       <canvas class="delivery-map" id="openingDeliveryMap" width="960" height="250" aria-hidden="true"></canvas>
       <p class="delivery-task">${copy.task}</p>
-      <button type="button" class="notebook-start" id="btnStart">${S.common.start}</button>
+      <button type="button" class="notebook-start bio-cta" id="btnStart">${S.common.start}</button>
     </div>
     <details class="notebook-options" id="menuOptions"${optionsOpen ? " open" : ""}>
       <summary>${copy.more}</summary>
@@ -3950,7 +3994,7 @@ function renderMenu() {
   document.getElementById("btnGuideMenu").onclick = () => {
     sfx.unlock(); sfx.click(); STATE.guideReturn = "menu"; openGuide();
   };
-  document.getElementById("btnLangMenu").onclick = () => { sfx.unlock(); sfx.click(); toggleLang(); };
+  bindLanguageSelector("btnLangMenu");
   document.getElementById("btnSfxMenu").onclick = () => { sfx.unlock(); sfx.click(); toggleSound(); };
   document.getElementById("btnMusicMenu").onclick = () => { sfx.unlock(); sfx.click(); toggleMusic(); };
   if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
@@ -3969,7 +4013,7 @@ function startRun() {
 
 const CELL_FIELD = {
   fa: {
-    rules: "راهنمای میدان", report: "گزارش میدان", latest: "آخرین رخداد", targets: "سلول‌های منتظر",
+    rules: "راهنمای میدان", report: "گزارش میدان", reportButton: "گزارش", latest: "آخرین رخداد", targets: "سلول‌های منتظر",
     queue: "صف ساخت", research: "امتیاز پژوهش",
     resource: "ساخت وزیکول در بازی ATP مصرف می‌کند. ATP در سلول واقعی هم انرژی لازم برای بسیاری از فرایندها را تأمین می‌کند.",
     lesson: "به نیاز سلول مقصد و هزینهٔ ساخت توجه کن. مسیر ساخته‌شدن وزیکول به نام‌گذاری آن کمک می‌کند. اندازه به‌تنهایی منشأ را تعیین نمی‌کند.",
@@ -3977,7 +4021,7 @@ const CELL_FIELD = {
     restart: "این بازی از فاز اول آغاز می‌شود. رکورد و درس‌هایی که ثبت شده‌اند حفظ می‌شوند.",
   },
   en: {
-    rules: "Field guide", report: "Field report", latest: "Latest event", targets: "Waiting cells",
+    rules: "Field guide", report: "Field report", reportButton: "Report", latest: "Latest event", targets: "Waiting cells",
     queue: "Build queue", research: "Research points",
     resource: "Building vesicles costs ATP here. In living cells, ATP supplies energy for many processes.",
     lesson: "Match the destination’s needs and account for the build cost. A vesicle’s formation route informs its name. Size alone cannot establish its origin.",
@@ -3985,7 +4029,7 @@ const CELL_FIELD = {
     restart: "This run starts again at phase one. Your record and completed lessons are kept.",
   },
   fr: {
-    rules: "Guide du terrain", report: "Rapport du terrain", latest: "Dernier événement", targets: "Cellules en attente",
+    rules: "Guide du terrain", report: "Rapport du terrain", reportButton: "Rapport", latest: "Dernier événement", targets: "Cellules en attente",
     queue: "File de production", research: "Points de recherche",
     resource: "Produire des vésicules coûte de l’ATP dans le jeu. Dans la cellule, l’ATP fournit de l’énergie à de nombreux processus.",
     lesson: "Tiens compte du besoin de la cellule cible et du coût de production. La voie de formation éclaire le nom d’une vésicule. La taille seule n’établit pas son origine.",
@@ -4288,21 +4332,28 @@ class GameHost {
   renderHudSkeleton() {
     const S = STR[STATE.lang];
     const copy = CELL_FIELD[STATE.lang];
-    const notesOpen = document.getElementById("notesCell")?.open;
+    const dossier = document.getElementById("cellDossier");
+    const notesOpen = !dossier.hidden;
     const techOpen = document.getElementById("cellTech")?.open;
     document.getElementById("topbar").innerHTML = `
-      <div class="cell-meters">
+      <div class="cell-meters game-hud__stats">
         <div class="game-phase"><span>${S.hud.phase}</span> <bdi id="hudPhase"></bdi></div>
-        <div class="game-counter" data-stat="health"><span>${S.hud.vitality}</span> <bdi id="hudVital"></bdi></div>
+        <div class="game-counter" data-stat="health">
+          <svg class="game-hud__health-icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 13.5c-1.6-1.2-5.8-4.1-5.8-7.1a3 3 0 0 1 5.8-1 3 3 0 0 1 5.8 1c0 3-4.2 5.9-5.8 7.1Z" fill="none" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
+          <span class="game-hud__health-label">${S.hud.vitality}</span><bdi id="hudVital"></bdi>
+        </div>
         <div class="game-counter"><span>${S.hud.score}</span> <bdi id="hudScore"></bdi></div>
       </div>
-      <div class="cell-utilities">
-        <button type="button" class="game-action" id="gField" aria-haspopup="dialog">${copy.rules}</button>
-        <button type="button" class="game-action" id="gPause" aria-label="${S.common.pause}">${icon("pause", 18)}</button>
+      <div class="cell-utilities game-hud__tools">
+        <button type="button" class="game-action game-hud__quiet game-hud__report" id="gReport" aria-controls="cellDossier" aria-expanded="${notesOpen}">${copy.reportButton}</button>
+        <button type="button" class="game-action game-hud__quiet" id="gField" aria-haspopup="dialog" aria-label="${copy.rules}" title="${copy.rules}"><span aria-hidden="true">${STATE.lang === "fa" ? "؟" : "?"}</span></button>
+        <button type="button" class="game-action game-hud__quiet" id="gPause" aria-label="${S.common.pause}">${icon("pause", 18)}</button>
       </div>`;
-    document.getElementById("cellDossier").innerHTML = `
-      <details id="notesCell"${notesOpen ? " open" : ""}>
-        <summary>${copy.report}</summary>
+    dossier.setAttribute("aria-label", copy.report);
+    dossier.innerHTML = `
+        <h2>${copy.report}</h2>
         <dl>
           <dt>${copy.targets}</dt><dd id="notesTargets"></dd>
           <dt>${copy.queue}</dt><dd id="notesQueue"></dd>
@@ -4314,25 +4365,25 @@ class GameHost {
           <summary>${S.shop.title}</summary>
           <dl>${UPGRADES.map((upgrade) => `<dt>${upgrade.name[STATE.lang]}</dt><dd data-upgrade="${upgrade.id}"></dd>`).join("")}</dl>
         </details>
-        <button type="button" class="game-action" id="gGuide">${S.common.guide}</button>
-      </details>`;
+        <button type="button" class="game-action" id="gGuide">${S.common.guide}</button>`;
     document.getElementById("bottombar").innerHTML = `
       <div class="bb-inner">
         <div class="cell-supplies">
           <div class="game-counter" data-stat="resource">
-            <span>${S.hud.atp}</span><bdi id="hudAtpTxt"></bdi>
+            <bdi dir="ltr">${S.hud.atp} <span id="hudAtpTxt"></span></bdi>
           </div>
-          <div class="bb-cargo" id="hudCargo" aria-label="${S.hud.cargo}">${DEMANDS.map((d) => `
-            <div class="cg" title="${d.name[STATE.lang]}">${demandGlyph(d.kind, 14, d.color)}<span class="dots" data-cargo="${d.kind}" style="color:${d.color}"></span></div>
-          `).join("")}</div>
+          <button type="button" class="game-action game-hud__quiet" popovertarget="hudCargo" id="gCargo">${S.hud.cargo}</button>
+          <div class="game-flyout cell-cargo" popover id="hudCargo" aria-label="${S.hud.cargo}">
+            <dl>${DEMANDS.map((d) => `<dt>${d.name[STATE.lang]}</dt><dd><bdi dir="ltr" data-cargo="${d.kind}"></bdi></dd>`).join("")}</dl>
+          </div>
         </div>
         <div class="bb-paths" id="hudPaths">
           ${PATHWAYS.map((pathway) => `
-            <button type="button" class="game-action ev-pathbtn" data-kind="${pathway.kind}" aria-label="${pathway.name[STATE.lang]}">
+            <button type="button" class="game-action game-rail-action ev-pathbtn" data-kind="${pathway.kind}" aria-label="${pathway.name[STATE.lang]}">
               <span class="pb-key" aria-hidden="true">${pathway.hotkey}</span>
-              <span class="pb-glyph" aria-hidden="true">${pathwayGlyph(pathway.kind, 22, "currentColor")}</span>
+              <span class="pb-glyph" aria-hidden="true">${pathwayGlyph(pathway.kind, 20, pathway.color)}</span>
               <span class="pb-name">${pathway.name[STATE.lang].split(" · ")[0]}</span>
-              <bdi class="pb-cost">${faNum(pathway.atpCost, STATE.lang)} ATP</bdi>
+              <bdi dir="ltr" class="pb-cost game-unit-cost">ATP ${faNum(pathway.atpCost, STATE.lang)}</bdi>
               <span class="pb-fill" aria-hidden="true" id="fill_${pathway.kind}"></span>
               <span class="ev-build-badge tnum" aria-hidden="true" id="badge_${pathway.kind}"></span>
             </button>`).join("")}
@@ -4341,10 +4392,14 @@ class GameHost {
     document.getElementById("hudPaths").querySelectorAll(".ev-pathbtn").forEach((btn) => {
       btn.addEventListener("click", () => { if (!btn.disabled) this.launch(btn.dataset.kind); });
     });
+    document.getElementById("gReport").onclick = (event) => {
+      dossier.hidden = !dossier.hidden;
+      event.currentTarget.setAttribute("aria-expanded", String(!dossier.hidden));
+    };
     document.getElementById("gField").onclick = () => this.openFieldGuide();
     document.getElementById("gGuide").onclick = () => { sfx.click(); STATE.guideReturn = "game"; openGuide(); };
     document.getElementById("gPause").onclick = () => { sfx.click(); this.manualPause = true; this.renderModal(); };
-    this.cargoBars = [...document.querySelectorAll("[data-cargo]")];
+    this.cargoValues = [...document.querySelectorAll("#hudCargo [data-cargo]")];
     this.techLevels = [...document.querySelectorAll("#cellTech [data-upgrade]")];
     this.pathButtons = PATHWAYS.map((pathway) => ({
       pathway,
@@ -4378,22 +4433,9 @@ class GameHost {
       const levels = this.engine.getUpgrades();
       for (const badge of this.techLevels) badge.textContent = num(levels[badge.dataset.upgrade] ?? 0);
     }
-    for (const bar of this.cargoBars) {
-      if (bar.childElementCount !== hud.cargoMax) {
-        bar.replaceChildren(...Array.from({ length: hud.cargoMax }, () => {
-          const dot = document.createElement("span");
-          dot.className = "dot";
-          return dot;
-        }));
-      }
-      const stock = hud.cargo[bar.dataset.cargo];
-      if (bar.dataset.stock !== String(stock) || bar.dataset.max !== String(hud.cargoMax)) {
-        const description = DEMANDS.find((demand) => demand.kind === bar.dataset.cargo).name[lang];
-        bar.parentElement.setAttribute("aria-label", `${description} ${num(stock)}/${num(hud.cargoMax)}`);
-        Array.from(bar.children).forEach((dot, i) => dot.classList.toggle("filled", i < stock));
-        bar.dataset.stock = String(stock);
-        bar.dataset.max = String(hud.cargoMax);
-      }
+    for (const value of this.cargoValues) {
+      const amount = `${num(hud.cargo[value.dataset.cargo])}/${num(hud.cargoMax)}`;
+      if (value.textContent !== amount) value.textContent = amount;
     }
     const last = document.getElementById("notesEvent");
     last.hidden = !this.lastEvent;
@@ -4662,7 +4704,7 @@ class GameHost {
         <button class="game-action" id="pMenu">${S.common.menu}</button>
       </div>
       <div class="pause-toggles">
-        <button class="game-action" type="button" id="gLang">${S.common.language}</button>
+        ${languageSelector("gLang")}
         <button class="game-action" id="pSfx">${S.common.sound}: ${STATE.soundOn ? S.common.on : S.common.off}</button>
         <button class="game-action" id="pMusic">${S.common.music}: ${STATE.musicOn ? S.common.on : S.common.off}</button>
       </div>
@@ -4678,7 +4720,7 @@ class GameHost {
         onConfirm: () => { sfx.click(); startRun(); },
       });
     });
-    document.getElementById("gLang").onclick = () => { sfx.click(); toggleLang(); };
+    bindLanguageSelector("gLang");
     document.getElementById("pMenu").addEventListener("click", () => { sfx.click(); this.goMenu(); });
     document.getElementById("pSfx").addEventListener("click", () => toggleSound());
     document.getElementById("pMusic").addEventListener("click", () => toggleMusic());
@@ -4752,6 +4794,7 @@ class GameHost {
     document.getElementById("toastStack").innerHTML = "";
     document.getElementById("phaseBanner").classList.remove("on");
     document.getElementById("topbar").innerHTML = "";
+    document.getElementById("cellDossier").hidden = true;
     document.getElementById("bottombar").innerHTML = "";
   }
 }
@@ -4850,7 +4893,7 @@ function renderGuide() {
     <div class="guide-head-row">
       <button class="ev-btn-ghost back" id="gBack">${lang === "fa" ? icon("arrR", 14) : icon("arrL", 14)}<span>${returnLabel}</span></button>
       <div class="guide-title"><div class="t">${G.pageTitle}</div><div class="s">${G.pageSub}</div></div>
-      <button class="ev-btn-ghost lang" id="gLangG">${icon("lang", 14)}<span>${S.common.language}</span></button>
+      ${languageSelector("gLangG")}
     </div>
     <div class="course-prog">
       <span class="cp-txt">${G.progressLabel}: <b class="tnum">${faNum(doneList.length, lang)}</b> ${S.common.ofWord} <b class="tnum">${faNum(total, lang)}</b> ${S.common.lessonWord}</span>
@@ -5009,7 +5052,7 @@ function renderGuide() {
   `;
   document.getElementById("gBack").addEventListener("click", () => { sfx.click(); closeGuide(); });
   document.getElementById("gClose2").addEventListener("click", () => { sfx.click(); closeGuide(); });
-  document.getElementById("gLangG").addEventListener("click", () => { sfx.click(); toggleLang(); });
+  bindLanguageSelector("gLangG");
   const certCta = document.getElementById("certCta");
   if (certCta) certCta.addEventListener("click", () => { sfx.click(); closeGuide(); });
   document.querySelectorAll("#gNav button").forEach((btn) => {
@@ -5068,8 +5111,8 @@ function renderGuide() {
 }
 
 /* ═══════════ global toggles ═══════════ */
-function toggleLang() {
-  STATE.lang = STATE.lang === "fa" ? "en" : STATE.lang === "en" ? "fr" : "fa";
+function setLanguage(language) {
+  STATE.lang = language;
   applyLang();
   sfx.muted = !STATE.soundOn;
   if (GAME) {
