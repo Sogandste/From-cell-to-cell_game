@@ -1,61 +1,48 @@
-/* The dispatch screen pairs the first objective with the two opening routes. */
 #viewMenu { color: #233932; color-scheme: light; background: #f0eee3; overflow: auto; animation: none; }
-#viewMenu .menu-shell { max-width: 1030px; margin: auto; padding: 18px clamp(16px, 5vw, 46px) 25px; }
-.notebook-header { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; border-bottom: 1px solid #799389; }
-.notebook-title { color: #203d34; font-size: clamp(1.65rem, 3.3vw, 2.85rem); font-weight: 850; line-height: 1.2; margin: 0; }
-:lang(en) .notebook-title, :lang(fr) .notebook-title { font-family: Georgia, serif; font-weight: 700; }
-.notebook-controls { display: flex; align-items: center; gap: 2px; flex: none; }
-.notebook-controls button { display: inline-flex; align-items: center; justify-content: center; padding-inline: 8px; min-width: 44px; min-height: 44px; }
+#viewMenu .menu-shell { max-width: 760px; min-height: 100%; margin-inline: auto; padding: clamp(12px, 3vw, 36px) clamp(20px, 5vw, 48px) 25px; }
+.notebook-controls { display: flex; justify-content: flex-end; }
+.notebook-controls button { min-width: 44px; min-height: 44px; padding-inline: 8px; color: #30594c; font-size: .85rem; }
 .notebook-controls button:hover { background: #dce5da; }
-.notebook-controls button[aria-pressed="false"] { opacity: .63; }
-.delivery-stage { padding-block-start: 15px; }
-.delivery-task { color: #26443a; font-size: clamp(1.05rem, 1.75vw, 1.4rem); line-height: 1.6; margin: 0 0 12px; font-weight: 760; }
-.delivery-map { margin: 0; background: #d8e9de; border: 1px solid #8aab9e; }
-.delivery-map canvas { display: block; width: 100%; height: auto; }
-.delivery-map figcaption { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; align-items: baseline; padding: 6px 6px 8px; text-align: center; color: #25473c; font-size: .82rem; font-weight: 750; }
-.delivery-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(225px, .42fr); gap: 9px 24px; align-items: end; padding-block: 14px; }
-.delivery-choice { margin: 0; border: 0; min-width: 0; padding: 0; }
-.delivery-choice legend { margin-bottom: 6px; padding: 0; font-size: .87rem; font-weight: 750; color: #3c5249; }
-.delivery-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.delivery-option { display: flex; align-items: center; gap: 8px; min-height: 52px; border: 1px solid #84968a; padding: 6px 9px; cursor: pointer; color: #234136; }
-.delivery-option:hover { background: #e2e8da; }
-.delivery-option:has(input:checked) { background: #d6e8d8; border-color: #376856; }
-.delivery-option:has(input:focus-visible) { outline: 2px solid #336857; outline-offset: 2px; }
-.delivery-option input { flex: 0 0 auto; margin: 0; accent-color: #285d4f; }
-.delivery-option strong, .delivery-option small { display: block; }
-.delivery-option small { color: #3d5148; font-size: .79rem; }
-.delivery-start { display: grid; }
-.notebook-start { display: block; min-height: 47px; padding: 7px 12px; background: #235144; color: #fffaf0; font-weight: 850; }
+.delivery-stage { display: grid; justify-items: center; margin-block-start: clamp(26px, 9vh, 85px); text-align: center; }
+.notebook-title { color: #203d34; font-size: clamp(2.2rem, 5vw, 3.65rem); font-weight: 850; line-height: 1.2; margin: 0; }
+:lang(en) .notebook-title, :lang(fr) .notebook-title { font-family: Georgia, serif; font-weight: 700; }
+.delivery-map { display: block; width: min(100%, 545px); height: auto; margin-block: 22px 10px; }
+.delivery-task { color: #304941; font-size: 1.1rem; line-height: 1.65; margin: 0 0 18px; }
+.notebook-start { display: block; min-width: min(100%, 218px); min-height: 52px; padding: 8px 18px; background: #235144; color: #fffaf0; font-size: 1rem; font-weight: 850; }
 .notebook-start:hover { background: #163d32; }
-.delivery-enter { min-height: 44px; padding: 3px 8px; text-decoration: underline; text-underline-offset: .2em; color: #30594c; font-size: .86rem; }
-.notebook-reference { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-block: 1px solid #9fa4a0; }
-.notebook-guide, .notebook-league summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; min-height: 44px; padding: 10px 8px; color: #263d36; text-align: start; font-weight: 730; line-height: 1.5; }
-.notebook-guide:hover, .notebook-league summary:hover { background: #e1e6da; }
-.notebook-guide small, .notebook-score { color: #46594e; font-size: .8rem; font-weight: 550; }
-.notebook-league { min-width: 0; border-inline-start: 1px solid #9fa4a0; }
-.notebook-league summary { display: list-item; padding-inline-start: 15px; cursor: pointer; }
+.notebook-options { max-width: 380px; margin: 10px auto 0; color: #30594c; }
+.notebook-options > summary { width: fit-content; margin-inline: auto; font-size: .92rem; }
+.notebook-options summary { display: list-item; min-height: 44px; padding: 10px 0; cursor: pointer; }
+.notebook-reference { border-block: 1px solid #aeb8ac; }
+.notebook-guide, .notebook-setting { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 9px; width: 100%; min-height: 44px; padding: 10px 8px; text-align: start; color: #263d36; line-height: 1.5; }
+.notebook-league, .notebook-science, .notebook-setting { border-top: 1px solid #aeb8ac; }
+.notebook-reference summary { padding-inline: 8px; }
+.notebook-options :is(summary, button):hover { background: #e1e6da; }
+.notebook-guide small, .notebook-setting span, .notebook-score { color: #46594e; font-size: .83rem; }
 .notebook-score, .notebook-rank { margin: 8px 15px; }
-.notebook-rank { width: calc(100% - 30px); font-size: .83rem; border-collapse: collapse; }
+.notebook-rank { width: calc(100% - 30px); font-size: .87rem; border-collapse: collapse; }
 .notebook-rank td { padding: 5px; border-bottom: 1px solid #b7b9b1; }
 .notebook-rank td:last-child { text-align: end; }
 .notebook-rank .you { background: #dce5e1; font-weight: 760; }
-.notebook-science { font-size: .84rem; color: #46594e; }
-.notebook-science summary { display: list-item; width: fit-content; min-height: 44px; padding-block: 10px; cursor: pointer; }
-.notebook-figure { margin: 12px 0 0; max-width: 600px; }
+.notebook-science { font-size: .87rem; color: #46594e; }
+.notebook-science summary { font-size: 1rem; }
+.notebook-science p { margin: 0; padding-inline: 8px; }
+.notebook-figure { margin: 12px 8px 0; }
 .notebook-figure img { width: 100%; height: auto; display: block; background: #f7f7f5; }
-.notebook-figure figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 14px; padding-block: 8px 10px; color: #33464b; font-size: .83rem; }
+.notebook-figure figcaption { display: flex; flex-wrap: wrap; gap: 2px 14px; padding-block: 8px 10px; color: #33464b; font-size: .83rem; }
 .notebook-figure a { color: #214853; text-decoration: underline; text-underline-offset: .17em; }
 #viewMenu :is(button, summary, a):focus-visible, .opening-note button:focus-visible { outline: 2px solid #145569; outline-offset: 3px; }
-@media (max-width: 650px) {
-  #viewMenu .menu-shell { padding-block-start: 8px; }
-  .notebook-header { flex-wrap: wrap; }
-  .delivery-stage { padding-block-start: 10px; }
-  .delivery-task { margin-bottom: 8px; }
-  .delivery-panel { grid-template-columns: minmax(0, 1fr); padding-block: 9px; }
-  .delivery-start { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-  .notebook-reference { grid-template-columns: minmax(0, 1fr); }
-  .notebook-league { border-inline-start: 0; border-top: 1px solid #9fa4a0; }
-  .notebook-league summary { padding-inline-start: 8px; }
+@media (max-width: 600px) {
+  #viewMenu .menu-shell { max-width: 440px; }
+  .delivery-stage { margin-block-start: clamp(16px, 5vh, 45px); }
+  .notebook-title { font-size: clamp(1.95rem, 8vw, 2.45rem); }
+  .delivery-map { margin-block: 24px 12px; }
+  .notebook-start { width: 100%; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #viewMenu .menu-shell { padding-block-start: 10px; }
+  .delivery-stage { margin-block-start: 8px; }
+  .delivery-map { width: min(100%, 410px); margin-block: 12px 8px; }
 }
 
 #viewGame { background: #182c27; }
