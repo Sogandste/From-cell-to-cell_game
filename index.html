@@ -3538,7 +3538,6 @@ const STATE = {
   guideReturn: "menu",
   guideOpen: false,
   highScore: 0,
-  openingPathway: "exosome",
   soundOn: true,
   musicOn: true,
   runId: 0,
@@ -3846,41 +3845,27 @@ function leagueRows(S) {
   return { rows, foot, curRank: S.ranks[curIdx].label };
 }
 
-const MENU_DELIVERY_PATHS = ["exosome", "ectosome"];
 const MENU_DELIVERY = {
   fa: {
-    task: "یک سلول منتظر پیام RNA است.", choose: "روش ارسال", source: "سلول فرستنده", target: "سلول منتظر پیام",
-    dispatch: "ارسال پیام و شروع بازی", enter: "چیدن مسیر در میدان", science: "پشت بازی",
-    benefits: ["امتیاز بیشتر", "ساخت سریع‌تر"], subject: "وزیکول‌های خارج‌سلولیِ تیموس انسان",
+    task: "پیام RNA را به سلول مقصد برسان.", more: "راهنما و گزینه‌ها", science: "پشت بازی",
+    subject: "وزیکول‌های خارج‌سلولیِ تیموس انسان",
     method: "میکروسکوپ الکترونی عبوری",
   },
   en: {
-    task: "A cell is waiting for an RNA message.", choose: "Delivery method", source: "Sending cell", target: "Waiting cell",
-    dispatch: "Send and start playing", enter: "Set up in the field", science: "Behind the game",
-    benefits: ["More points", "Faster to build"], subject: "Extracellular vesicles from the human thymus",
+    task: "Deliver an RNA message to the waiting cell.", more: "Help and options", science: "Behind the game",
+    subject: "Extracellular vesicles from the human thymus",
     method: "Transmission electron micrograph",
   },
   fr: {
-    task: "Une cellule attend un message ARN.", choose: "Mode d’envoi", source: "Cellule émettrice", target: "Cellule en attente",
-    dispatch: "Envoyer et jouer", enter: "Préparer sur le terrain", science: "Derrière le jeu",
-    benefits: ["Plus de points", "Fabrication plus rapide"], subject: "Vésicules extracellulaires du thymus humain",
+    task: "Livre le message ARN à la cellule qui l’attend.", more: "Aide et options", science: "Derrière le jeu",
+    subject: "Vésicules extracellulaires du thymus humain",
     method: "Micrographie électronique en transmission",
   },
 };
 
-/* A static diagram of the first delivery, redrawn only when the pathway changes. */
-function drawOpeningDelivery(canvas, pathway) {
+function drawOpeningDelivery(canvas) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const { width, height } = canvas;
-  ctx.fillStyle = "#d8e9de";
-  ctx.fillRect(0, 0, width, height);
-  for (let x = 20; x < width; x += 38) {
-    for (let y = 18; y < height; y += 38) {
-      ctx.fillStyle = "#aac9bb";
-      ctx.fillRect(x, y, 2, 2);
-    }
-  }
 
   function ellipse(x, y, a, b, fill, angle = 0) {
     ctx.beginPath();
@@ -3924,9 +3909,9 @@ function drawOpeningDelivery(canvas, pathway) {
     ctx.restore();
   }
 
-  const fast = pathway === "ectosome";
-  const line = fast ? "#b06337" : "#326959";
-  const path = new Path2D(fast ? "M250 185 Q470 112 711 174" : "M250 185 C389 67 529 265 711 174");
+  const line = "#326959";
+  const path = new Path2D("M250 185 C389 67 529 265 711 174");
+  ctx.translate(0, -49);
   ctx.setLineDash([9, 15]);
   ctx.lineWidth = 4;
   ctx.strokeStyle = line;
@@ -3942,7 +3927,7 @@ function drawOpeningDelivery(canvas, pathway) {
   cell(163, 187, 109, .4, { body: "#70a895", edge: "#28594c", stipple: "#28594c69", nucleus: "#bcd3a4" });
   cell(795, 178, 102, 3.2, { body: "#cbb98a", edge: "#725d3c", stipple: "#725d3c55", nucleus: "#e8d8a8" });
 
-  const messageY = fast ? 149 : 172;
+  const messageY = 172;
   ellipse(478, messageY, 42, 42, line);
   ellipse(478, messageY, 36, 36, "#fff0c8");
   ctx.beginPath();
@@ -3960,79 +3945,52 @@ function renderMenu() {
   const copy = MENU_DELIVERY[lang];
   const league = leagueRows(S);
   const menu = document.getElementById("menuContent");
+  const optionsOpen = document.getElementById("menuOptions")?.open;
   const leagueOpen = document.getElementById("menuLeague")?.open;
   const scienceOpen = document.getElementById("menuScience")?.open;
   const focusedId = menu.contains(document.activeElement) ? document.activeElement.id : null;
+  const toggleLabel = (label, active) => `${label}<span aria-hidden="true">${active ? S.common.on : S.common.off}</span>`;
   menu.innerHTML = `
-    <header class="notebook-header">
-      <h1 class="notebook-title">${S.meta.title}</h1>
-      <div class="notebook-controls">
-        <button type="button" id="btnLangMenu" title="${S.common.language}">${S.common.language}</button>
-        <button type="button" id="btnSfxMenu" aria-label="${S.common.sound}" aria-pressed="${STATE.soundOn}">${STATE.soundOn ? icon("vol") : icon("volx")}</button>
-        <button type="button" id="btnMusicMenu" aria-label="${S.common.music}" aria-pressed="${STATE.musicOn}">${icon("music", 16)}</button>
-      </div>
-    </header>
-    <section class="delivery-stage" aria-label="${copy.task}">
-      <p class="delivery-task">${copy.task}</p>
-      <figure class="delivery-map" dir="ltr">
-        <canvas id="openingDeliveryMap" width="960" height="320" aria-hidden="true"></canvas>
-        <figcaption><span>${copy.source}</span><bdi>${S.guide.tagRna}</bdi><span>${copy.target}</span></figcaption>
-      </figure>
-      <div class="delivery-panel">
-        <fieldset class="delivery-choice">
-          <legend>${copy.choose}</legend>
-          <div class="delivery-paths">
-            ${MENU_DELIVERY_PATHS.map((kind, index) => {
-              const route = getPathway(kind);
-              return `<label class="delivery-option">
-                <input type="radio" name="openingPathway" id="opening-${kind}" value="${kind}" ${STATE.openingPathway === kind ? "checked" : ""}>
-                <span><strong>${route.name[lang].split(" · ")[0]}</strong>
-                <small>${copy.benefits[index]} · <bdi>${faNum(route.atpCost, lang)} ATP</bdi></small></span>
-              </label>`;
-            }).join("")}
-          </div>
-        </fieldset>
-        <div class="delivery-start">
-          <button type="button" class="notebook-start" id="btnDispatch">${copy.dispatch}</button>
-          <button type="button" class="delivery-enter" id="btnStart">${copy.enter}</button>
-        </div>
-      </div>
-    </section>
-    <div class="notebook-reference">
-      <button type="button" class="notebook-guide" id="btnGuideMenu">${S.menu.courseCta} <small>${courseProgressText()}</small></button>
-      <details class="notebook-league" id="menuLeague"${leagueOpen ? " open" : ""}>
-        <summary>${S.menu.leagueTitle}</summary>
-        <p class="notebook-score">${league.foot}</p>
-        <table class="notebook-rank"><tbody>${league.rows}</tbody></table>
-      </details>
+    <div class="notebook-controls">
+      <button type="button" id="btnLangMenu">${S.common.language}</button>
     </div>
-    <details class="notebook-science" id="menuScience"${scienceOpen ? " open" : ""}>
-      <summary>${copy.science}</summary>
-      <p>${S.meta.credit}</p>
-      <figure class="notebook-figure">
-        <img src="vesicle-micrograph.png" width="960" height="475" alt="${copy.subject} · ${copy.method}" loading="lazy">
-        <figcaption>
-          <span>${copy.subject} · ${copy.method}</span>
-          <small><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0067554"><bdi>Skogberg et al., 2013</bdi></a> ·
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
-        </figcaption>
-      </figure>
+    <div class="delivery-stage">
+      <h1 class="notebook-title">${S.meta.title}</h1>
+      <canvas class="delivery-map" id="openingDeliveryMap" width="960" height="250" aria-hidden="true"></canvas>
+      <p class="delivery-task">${copy.task}</p>
+      <button type="button" class="notebook-start" id="btnStart">${S.common.start}</button>
+    </div>
+    <details class="notebook-options" id="menuOptions"${optionsOpen ? " open" : ""}>
+      <summary>${copy.more}</summary>
+      <div class="notebook-reference">
+        <button type="button" class="notebook-guide" id="btnGuideMenu">${S.menu.courseCta} <small>${courseProgressText()}</small></button>
+        <details class="notebook-league" id="menuLeague"${leagueOpen ? " open" : ""}>
+          <summary>${S.menu.leagueTitle}</summary>
+          <p class="notebook-score">${league.foot}</p>
+          <table class="notebook-rank"><tbody>${league.rows}</tbody></table>
+        </details>
+        <button type="button" class="notebook-setting" id="btnSfxMenu" aria-pressed="${STATE.soundOn}">${toggleLabel(S.common.sound, STATE.soundOn)}</button>
+        <button type="button" class="notebook-setting" id="btnMusicMenu" aria-pressed="${STATE.musicOn}">${toggleLabel(S.common.music, STATE.musicOn)}</button>
+        <details class="notebook-science" id="menuScience"${scienceOpen ? " open" : ""}>
+          <summary>${copy.science}</summary>
+          <p>${S.meta.credit}</p>
+          <figure class="notebook-figure">
+            <img src="vesicle-micrograph.png" width="960" height="475" alt="${copy.subject} · ${copy.method}" loading="lazy">
+            <figcaption>
+              <span>${copy.subject} · ${copy.method}</span>
+              <small><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0067554"><bdi>Skogberg et al., 2013</bdi></a> ·
+                <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+            </figcaption>
+          </figure>
+        </details>
+      </div>
     </details>`;
-  const canvas = document.getElementById("openingDeliveryMap");
-  drawOpeningDelivery(canvas, STATE.openingPathway);
-  menu.querySelectorAll('input[name="openingPathway"]').forEach((input) => {
-    input.onchange = () => {
-      STATE.openingPathway = input.value;
-      drawOpeningDelivery(canvas, input.value);
-    };
-  });
-  const enter = (pathway) => {
+  drawOpeningDelivery(document.getElementById("openingDeliveryMap"));
+  document.getElementById("btnStart").onclick = (event) => {
     sfx.unlock(); sfx.click(); sfx.setMusic(STATE.musicOn && STATE.soundOn);
     startRun();
-    if (pathway) GAME.launch(pathway);
+    if (event.detail === 0) document.querySelector('#hudPaths [data-kind="exosome"]')?.focus({ preventScroll: true });
   };
-  document.getElementById("btnDispatch").onclick = () => enter(STATE.openingPathway);
-  document.getElementById("btnStart").onclick = () => enter();
   document.getElementById("btnGuideMenu").onclick = () => {
     sfx.unlock(); sfx.click(); STATE.guideReturn = "menu"; openGuide();
   };
