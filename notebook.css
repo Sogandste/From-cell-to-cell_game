@@ -1,51 +1,42 @@
-/* The specimen page and the controls for the opening delivery. */
-#viewMenu {
-  color: #233e32;
-  background: #f2ecdc;
-  overflow: auto;
-  animation: none;
-}
-#viewMenu .menu-shell { max-width: 990px; margin: auto; padding: 18px clamp(16px, 5vw, 48px) 25px; }
-.notebook-header { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #acaa93; }
-.notebook-title { color: #1d392d; font-size: clamp(1.55rem, 3.2vw, 2.65rem); font-weight: 850; line-height: 1.22; margin: 0; }
+/* Microscope contact sheet */
+#viewMenu { color: #202c33; background: #edece7; overflow: auto; animation: none; }
+#viewMenu .menu-shell { max-width: 900px; margin: auto; padding: 22px clamp(16px, 5vw, 46px) 25px; }
+.notebook-header { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; border-bottom: 2px solid #253943; }
+.notebook-title { color: #203742; font-size: clamp(1.6rem, 3.2vw, 2.8rem); font-weight: 850; line-height: 1.2; margin: 0; }
 :lang(en) .notebook-title, :lang(fr) .notebook-title { font-family: Georgia, serif; font-weight: 700; }
-.notebook-controls { display: flex; align-items: center; gap: 3px; flex: none; }
-.notebook-controls button { display: inline-flex; align-items: center; justify-content: center; padding-inline: 7px; min-width: 44px; min-height: 44px; }
-.notebook-controls button:is(:hover, :focus-visible) { background: #e4e0cd; }
-.notebook-controls button[aria-pressed="false"] { opacity: .58; }
-.notebook-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding-block: 16px; }
-.notebook-lead { color: #4b594b; font-size: .96rem; line-height: 1.7; margin: 0; }
-.notebook-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px 12px; }
-.notebook-actions button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 5px 8px; padding: 7px 12px; font-weight: 750; color: #233e32; }
-.notebook-actions .notebook-start { color: #fff8e7; background: #28523f; }
-.notebook-actions .notebook-start:hover { background: #1d4031; }
-.notebook-actions .notebook-guide { flex-wrap: wrap; text-align: start; }
-.notebook-actions .notebook-guide:hover { background: #e4e0cd; }
-.notebook-actions small { color: #505b4b; font-size: .79rem; font-weight: 580; }
-.notebook-specimen { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px clamp(16px, 4vw, 40px); align-items: start; }
+.notebook-controls { display: flex; align-items: center; gap: 2px; flex: none; }
+.notebook-controls button { display: inline-flex; align-items: center; justify-content: center; padding-inline: 8px; min-width: 44px; min-height: 44px; }
+.notebook-controls button:hover { background: #dbdcd7; }
+.notebook-controls button[aria-pressed="false"] { opacity: .63; }
+.notebook-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-block: 14px 16px; }
+.notebook-lead { color: #34444c; font-size: 1rem; line-height: 1.65; margin: 0; }
+.notebook-start { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding-inline: 22px; background: #214853; color: #fffefa; font-weight: 800; }
+.notebook-start:hover { background: #152f37; }
 .notebook-figure { margin: 0; min-width: 0; }
-.notebook-figure canvas { display: block; width: 100%; height: auto; background: #dce4ca; }
-.notebook-figure figcaption { padding-block-start: 7px; color: #47574a; font-size: .82rem; }
-.notebook-pathways h2, .notebook-league summary { color: #243d32; font-size: 1rem; font-weight: 750; }
-.notebook-key { list-style: none; padding: 0; margin: 4px 0 0; }
-.notebook-key li { display: flex; align-items: center; gap: 10px; padding-block: 8px; border-bottom: 1px solid #b7b49f; font-size: .9rem; min-width: 0; }
-.notebook-key svg { flex: 0 0 26px; }
-.notebook-key small { display: block; color: #525a4b; font-size: .8rem; }
-.notebook-league { border-top: 1px solid #acaa93; margin-top: 16px; }
-.notebook-league summary { cursor: pointer; min-height: 44px; padding-block: 11px 6px; }
-.notebook-score { color: #525a4b; font-size: .83rem; }
-.notebook-rank { width: 100%; margin-top: 8px; font-size: .83rem; border-collapse: collapse; }
-.notebook-rank td { padding: 5px; border-bottom: 1px solid #b7b49f; }
+.notebook-figure img { width: 100%; height: auto; display: block; background: #f7f7f5; }
+.notebook-figure figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 14px; padding-block: 8px 10px; color: #33464b; font-size: .83rem; line-height: 1.65; }
+.notebook-figure small { color: #45575e; font-size: .78rem; }
+.notebook-figure a { color: #214853; text-decoration: underline; text-underline-offset: .17em; }
+.notebook-reference { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-block: 1px solid #9fa4a0; }
+.notebook-guide, .notebook-league summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; min-height: 44px; padding: 11px 8px; color: #263d45; text-align: start; font-weight: 730; line-height: 1.5; }
+.notebook-guide:hover, .notebook-league summary:hover { background: #e1e3dc; }
+.notebook-guide small, .notebook-score { color: #4a5a60; font-size: .8rem; font-weight: 550; }
+.notebook-league { min-width: 0; border-inline-start: 1px solid #9fa4a0; }
+.notebook-league summary { display: list-item; padding-inline-start: 15px; cursor: pointer; }
+.notebook-score, .notebook-rank { margin: 8px 15px; }
+.notebook-rank { width: calc(100% - 30px); font-size: .83rem; border-collapse: collapse; }
+.notebook-rank td { padding: 5px; border-bottom: 1px solid #b7b9b1; }
 .notebook-rank td:last-child { text-align: end; }
-.notebook-rank .you { background: #d9e0ca; font-weight: 760; }
-.notebook-credit { border-top: 1px solid #acaa93; color: #5c5b4b; padding-top: 12px; font-size: .79rem; line-height: 1.65; }
-#viewMenu button:focus-visible, #viewMenu summary:focus-visible, .opening-note button:focus-visible { outline: 2px solid #9a4f30; outline-offset: 3px; }
+.notebook-rank .you { background: #dce5e1; font-weight: 760; }
+.notebook-credit { color: #49585f; margin-top: 12px; font-size: .8rem; line-height: 1.65; }
+#viewMenu :is(button, summary, a):focus-visible, .opening-note button:focus-visible { outline: 2px solid #145569; outline-offset: 3px; }
 @media (max-width: 640px) {
   #viewMenu .menu-shell { padding-block-start: 8px; }
-  .notebook-header { flex-wrap: wrap; gap: 4px 10px; }
-  .notebook-specimen { grid-template-columns: minmax(0, 1fr); }
-  .notebook-key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
-  .notebook-key li { gap: 6px; }
+  .notebook-header { flex-wrap: wrap; }
+  .notebook-entry { align-items: flex-start; }
+  .notebook-reference { grid-template-columns: minmax(0, 1fr); }
+  .notebook-league { border-inline-start: 0; border-top: 1px solid #9fa4a0; }
+  .notebook-league summary { padding-inline-start: 8px; }
 }
 
 #viewGame { background: #182c27; }

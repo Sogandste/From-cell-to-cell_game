@@ -3845,12 +3845,17 @@ function leagueRows(S) {
   return { rows, foot, curRank: S.ranks[curIdx].label };
 }
 
-const PLATE_COLORS = ["#126a65", "#405a81", "#984e35", "#427442"];
+const MENU_MICROGRAPH = {
+  fa: { task: "برای فرستادن اولین پیام RNA، یک اگزوزوم بساز.", subject: "وزیکول‌های خارج‌سلولیِ تیموس انسان", method: "میکروسکوپ الکترونی عبوری" },
+  en: { task: "Make an exosome to send your first RNA message.", subject: "Extracellular vesicles from the human thymus", method: "Transmission electron micrograph" },
+  fr: { task: "Fabrique un exosome pour envoyer ton premier message ARN.", subject: "Vésicules extracellulaires du thymus humain", method: "Micrographie électronique en transmission" },
+};
 
 function renderMenu() {
   const lang = STATE.lang;
   const S = STR[lang];
   const league = leagueRows(S);
+  const photo = MENU_MICROGRAPH[lang];
   const menu = document.getElementById("menuContent");
   const leagueOpen = document.getElementById("menuLeague")?.open;
   const focusedId = menu.contains(document.activeElement) ? document.activeElement.id : null;
@@ -3864,30 +3869,26 @@ function renderMenu() {
       </div>
     </header>
     <div class="notebook-entry">
-      <p class="notebook-lead">${S.menu.startHint}</p>
-      <div class="notebook-actions">
-        <button type="button" class="notebook-start" id="btnStart">${S.common.start}</button>
-        <button type="button" class="notebook-guide" id="btnGuideMenu">${S.menu.courseCta} <small>${courseProgressText()}</small></button>
-      </div>
+      <p class="notebook-lead">${photo.task}</p>
+      <button type="button" class="notebook-start" id="btnStart">${S.common.start}</button>
     </div>
-    <div class="notebook-specimen">
-      <figure class="notebook-figure">
-        <canvas id="menuCanvas" width="720" height="504" aria-hidden="true"></canvas>
-        <figcaption>${S.opening.plate}</figcaption>
-      </figure>
-      <section class="notebook-pathways">
-        <h2>${S.guide.navPaths}</h2>
-        <ul class="notebook-key">${PATHWAYS.map((pathway, i) => `<li>${pathwayGlyph(pathway.kind, 26, PLATE_COLORS[i])}
-          <span><strong>${pathway.name[lang].split(" · ")[0]}</strong><small>${pathway.size[lang]}</small></span></li>`).join("")}</ul>
-      </section>
+    <figure class="notebook-figure">
+      <img src="vesicle-micrograph.png" width="960" height="475" alt="${photo.subject} · ${photo.method}">
+      <figcaption>
+        <span>${photo.subject} · ${photo.method}</span>
+        <small><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0067554" target="_blank" rel="noopener noreferrer"><bdi>Skogberg et al., 2013</bdi></a> ·
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small>
+      </figcaption>
+    </figure>
+    <div class="notebook-reference">
+      <button type="button" class="notebook-guide" id="btnGuideMenu">${S.menu.courseCta} <small>${courseProgressText()}</small></button>
+      <details class="notebook-league" id="menuLeague"${leagueOpen ? " open" : ""}>
+        <summary>${S.menu.leagueTitle}</summary>
+        <p class="notebook-score">${league.foot}</p>
+        <table class="notebook-rank"><tbody>${league.rows}</tbody></table>
+      </details>
     </div>
-    <details class="notebook-league" id="menuLeague"${leagueOpen ? " open" : ""}>
-      <summary>${S.menu.leagueTitle}</summary>
-      <p class="notebook-score">${league.foot}</p>
-      <table class="notebook-rank"><tbody>${league.rows}</tbody></table>
-    </details>
     <footer class="notebook-credit">${S.meta.credit}</footer>`;
-  drawNotebookPlate(document.getElementById("menuCanvas"));
   document.getElementById("btnStart").onclick = () => {
     sfx.unlock(); sfx.click(); sfx.setMusic(STATE.musicOn && STATE.soundOn);
     startRun();
@@ -3898,73 +3899,6 @@ function renderMenu() {
   document.getElementById("btnLangMenu").onclick = () => { sfx.unlock(); sfx.click(); toggleLang(); };
   document.getElementById("btnSfxMenu").onclick = () => { sfx.unlock(); toggleSound(); };
   document.getElementById("btnMusicMenu").onclick = () => { sfx.unlock(); toggleMusic(); };
-}
-
-/* A fixed illustration, drawn once each time the notebook cover is opened. */
-function drawNotebookPlate(canvas) {
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width;
-  const h = canvas.height;
-  ctx.fillStyle = "#dce4ca";
-  ctx.fillRect(0, 0, w, h);
-
-  for (let i = 0; i < 3900; i++) {
-    const x = (i * 193.389 + i * i * 0.013) % w;
-    const y = (i * 379.879 + i * i * 0.025) % h;
-    ctx.fillStyle = i % 4 === 0 ? "#f6efd34d" : "#546d3927";
-    ctx.fillRect(x, y, i % 3 + .5, i % 5 === 0 ? 2 : 1);
-  }
-  const fiber = new Path2D("M-25 446C110 431 160 343 269 377S535 482 771 273M-38 385C106 390 100 284 232 310S482 417 748 342M544 -32C476 33 508 143 582 195S670 260 734 234M-26 135C66 157 81 130 158 104S250 37 317 14");
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "#6378554d";
-  ctx.stroke(fiber);
-  ctx.setLineDash([2, 5]);
-  ctx.translate(4, 4);
-  ctx.stroke(fiber);
-  ctx.translate(-4, -4);
-  ctx.setLineDash([]);
-
-  function specimen(x, y, r, seed, fill, ink) {
-    ctx.save();
-    ctx.translate(x, y);
-    const edge = new Path2D();
-    for (let i = 0; i <= 144; i++) {
-      const a = i * Math.PI / 72;
-      const rr = r * (1 + .11 * Math.sin(3 * a + seed) + .065 * Math.cos(7 * a + seed));
-      if (i === 0) edge.moveTo(rr, 0);
-      else edge.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * .88);
-    }
-    edge.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill(edge);
-    ctx.lineWidth = 1.7;
-    ctx.strokeStyle = ink;
-    ctx.stroke(edge);
-    ctx.save();
-    ctx.clip(edge);
-    ctx.lineWidth = .65;
-    for (let i = -r * 2; i < r * 2; i += 5) {
-      ctx.beginPath();
-      ctx.moveTo(i, r);
-      ctx.lineTo(i + r * 1.7, -r);
-      ctx.stroke();
-    }
-    ctx.restore();
-    ctx.fillStyle = ink;
-    ctx.beginPath();
-    ctx.ellipse(r * -.14, r * .03, r * .26, r * .2, -.55, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  specimen(268, 284, 165, .7, "#a0b994", "#2c6356");
-  specimen(568, 119, 68, 3.8, "#b3c2a2", "#506b58");
-  specimen(565, 387, 88, 1.7, "#ced4b0", "#6e784d");
-  const dots = [[418, 256, 12], [451, 227, 7], [493, 196, 5], [499, 263, 9], [469, 311, 7], [448, 344, 6], [522, 309, 11], [386, 135, 8], [353, 104, 5]];
-  dots.forEach(([x, y, r], i) => specimen(x, y, r, i, "#f1e8c7", i % 3 ? "#28776b" : "#88563e"));
-  ctx.strokeStyle = "#314d4190";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(16.5, 16.5, w - 33, h - 33);
 }
 
 /* ═══════════ GAME HOST ═══════════ */
