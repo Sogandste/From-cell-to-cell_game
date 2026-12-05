@@ -133,174 +133,6 @@ svg{display:block}
 .ev-scroll::-webkit-scrollbar-track{background:transparent}
 .ev-scroll::-webkit-scrollbar-thumb{background:rgba(148,163,184,.22);border-radius:999px}
 
-/* ================= menu view : fully separated zones ================= */
-#viewMenu{overflow:hidden;background:linear-gradient(180deg,#060B16,#04070E)}
-.menu-shell{position:relative;z-index:1;height:100%;display:grid;
-  grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:14px}
-
-/* ── zone 1 : brand bar (its own strip, apart from the cells) ── */
-.menu-topbar{display:flex;align-items:center;gap:12px;border-radius:1rem;padding:9px 11px 9px 13px;
-  background:rgba(10,16,30,.80);border:1px solid rgba(148,163,184,.24);
-  box-shadow:0 10px 30px rgba(2,6,14,.45),inset 0 1px 0 rgba(255,255,255,.05);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  animation:riseIn .5s ease both}
-.mb-lock{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
-.mb-glyph{display:flex;align-items:center;justify-content:center;height:44px;width:44px;flex:none;
-  border-radius:.85rem;background:linear-gradient(135deg,rgba(103,211,255,.18),rgba(74,168,240,.08));
-  border:1px solid rgba(103,211,255,.38);color:#9BE1FF;
-  box-shadow:0 0 22px rgba(74,168,240,.25),inset 0 1px 0 rgba(255,255,255,.08)}
-.mb-glyph svg{width:26px;height:26px}
-.mb-text{display:flex;flex-direction:column;gap:1px;min-width:0}
-.mb-title{font-size:17px;font-weight:900;color:#fff;line-height:1.45;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis}
-.mb-alt{font-size:9px;font-weight:600;color:var(--ink3);white-space:nowrap}
-html[lang="fa"] .mb-alt{font-family:var(--fGrot);text-transform:uppercase;letter-spacing:.32em}
-html[lang="en"] .mb-alt,html[lang="fr"] .mb-alt{font-family:var(--fVaz);letter-spacing:.02em}
-.mb-pill{margin-inline-start:4px;display:inline-flex;align-items:center;gap:7px;flex:none;
-  border-radius:999px;padding:7px 15px;font-size:11.5px;font-weight:800;color:#F3E9CF;
-  background:linear-gradient(180deg,rgba(240,178,90,.15),rgba(240,178,90,.06));
-  border:1px solid rgba(240,178,90,.40);
-  box-shadow:0 0 24px rgba(240,178,90,.13),inset 0 1px 0 rgba(255,255,255,.06)}
-.mb-pill svg{width:13px;height:13px;color:#FCD34D;flex:none}
-.menu-topbar .menu-ctl{display:flex;align-items:center;gap:4px;border-radius:.85rem;padding:5px;
-  background:rgba(148,163,184,.09);border:1px solid var(--line);flex:none}
-
-/* ── zone 2 : sidebar (stage legend + league at the top corner) + living stage ── */
-.menu-main{display:grid;grid-template-columns:clamp(252px,22vw,304px) minmax(0,1fr);
-  gap:12px;min-height:0}
-.menu-side{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;
-  animation:fadeIn .5s .08s ease both}
-
-/* the living stage : three stacked strips; the canvas itself is never covered */
-.menu-stage{display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:1.25rem;
-  overflow:hidden;border:1px solid rgba(103,211,255,.16);
-  box-shadow:0 0 70px rgba(111,214,255,.06),0 24px 60px rgba(2,6,14,.55),inset 0 1px 0 rgba(255,255,255,.04);
-  animation:riseIn .5s .12s ease both}
-.stage-head{display:flex;align-items:center;gap:10px;flex:none;padding:10px 14px;
-  background:rgba(8,14,26,.88);border-bottom:1px solid rgba(148,163,184,.16)}
-.st-dot{flex:none;height:7px;width:7px;border-radius:999px;background:#6FE6FF;
-  box-shadow:0 0 10px #6FE6FF;animation:stPulse 1.8s ease-in-out infinite}
-@keyframes stPulse{0%,100%{opacity:.45}50%{opacity:1}}
-.stage-head b{font-size:12.5px;font-weight:800;color:#EAF3FF;white-space:nowrap}
-.st-live{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;flex:none;
-  border-radius:999px;padding:4px 11px;font-size:10.5px;font-weight:700;color:#9BE1FF;
-  background:rgba(103,211,255,.08);border:1px solid rgba(103,211,255,.28);white-space:nowrap}
-.stage-canvas{position:relative;flex:1 1 auto;min-height:0;background:#050A14}
-#menuCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.stage-cta{display:flex;align-items:center;gap:14px;flex:none;flex-wrap:wrap;padding:12px 14px;
-  background:rgba(8,14,26,.88);border-top:1px solid rgba(148,163,184,.16)}
-.st-hint{flex:1 1 12rem;min-width:0;font-size:10.5px;line-height:1.8;color:var(--ink4)}
-
-/* ── zone 3 : footer strip ── */
-.menu-footbar{display:flex;align-items:center;justify-content:center;border-radius:.85rem;
-  padding:8px 18px;text-align:center;font-size:10px;line-height:1.9;color:var(--ink3);
-  background:rgba(10,16,30,.55);border:1px solid var(--line);
-  animation:fadeIn .6s .3s ease both}
-.btn-start{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 34px;font-size:15px;font-weight:800}
-.btn-start svg{width:18px;height:18px;transition:transform .2s}
-.btn-start:hover svg{transform:scale(1.12)}
-.menu-langbtn{display:flex;align-items:center;gap:4px;padding:0 8px;font-size:11px;font-weight:800}
-.menu-langbtn svg{width:15px;height:15px}
-
-/* ── sidebar cards : stage legend + league, stacked at the top corner, each its own box ── */
-.side-card{border-radius:1rem;background:rgba(10,16,30,.82);
-  border:1px solid rgba(148,163,184,.22);
-  box-shadow:0 14px 40px rgba(2,6,14,.5),inset 0 1px 0 rgba(255,255,255,.04);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.sc-head{display:flex;align-items:center;gap:8px;padding:11px 13px;
-  border-bottom:1px solid rgba(148,163,184,.14)}
-.sc-head svg{width:15px;height:15px;flex:none;color:#9BE1FF}
-.sc-head b{font-size:12.5px;font-weight:800;color:#EAF3FF}
-.sc-sub{margin-inline-start:auto;font-size:9px;color:var(--ink4);white-space:nowrap}
-.lgd-rows{display:flex;flex-direction:column;gap:2px;padding:7px}
-.lgd-row{display:flex;align-items:center;gap:11px;padding:6px 7px;border-radius:.75rem}
-.lgd-row:hover{background:rgba(148,163,184,.07)}
-.lgd-chip{flex:none;height:40px;width:40px;display:flex;align-items:center;justify-content:center;
-  border-radius:.8rem;background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.14)}
-.lgd-chip svg{width:30px;height:30px}
-.lgd-tx{flex:1;min-width:0}
-.lgd-tx b{display:block;font-size:13px;font-weight:800;line-height:1.45;color:#EAF3FF}
-.lgd-tx i{display:block;font-style:normal;font-size:9.5px;line-height:1.65;color:var(--ink3);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lgd-note{padding:8px 13px 11px;font-size:9px;line-height:1.8;color:var(--ink4);
-  border-top:1px solid rgba(148,163,184,.12)}
-.lgd-more{display:flex;align-items:center;gap:8px;width:calc(100% - 22px);margin:0 11px 11px;
-  padding:9px 12px;border-radius:.8rem;cursor:pointer;text-align:start;color:#D9F1FF;
-  background:rgba(103,211,255,.10);border:1px solid rgba(103,211,255,.30);
-  font-size:11px;font-weight:700;transition:all .16s ease}
-.lgd-more:hover{background:rgba(103,211,255,.16);border-color:rgba(155,225,255,.55)}
-.lgd-more svg{width:13px;height:13px;color:#9BE1FF;flex:none}
-.lgd-more-sub{margin-inline-start:auto;font-size:8.5px;font-weight:500;color:var(--ink4);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.league-card{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
-.league-body{padding:7px 10px 10px;overflow-y:auto;min-height:0}
-.league-body::-webkit-scrollbar{width:4px}
-.league-body::-webkit-scrollbar-track{background:transparent}
-.league-body::-webkit-scrollbar-thumb{background:rgba(148,163,184,.22);border-radius:999px}
-.league-head{display:flex;align-items:center;gap:7px;padding:1px 3px 7px}
-.league-head svg{width:14px;height:14px;color:#FCD34D;flex:none}
-.league-head b{font-size:12.5px;font-weight:800;color:#F3E9CF;letter-spacing:.01em}
-.league-cap{padding:0 4px 7px;font-size:9.5px;line-height:1.7;color:var(--ink4)}
-.league-table{width:100%;border-collapse:collapse}
-.league-table td{padding:4px 4px;font-size:11px;line-height:1.55;color:var(--ink2);vertical-align:middle}
-.league-table .pos{width:24px;text-align:center}
-.lg-badge{display:inline-flex;align-items:center;justify-content:center;height:17px;width:17px;
-  border-radius:999px;background:rgba(148,163,184,.14);color:var(--ink2);font-weight:800;font-size:9.5px}
-tr.lg-gold .lg-badge{background:rgba(252,211,77,.24);color:#FCD34D;box-shadow:0 0 12px rgba(252,211,77,.38)}
-tr.lg-silver .lg-badge{background:rgba(203,213,225,.15);color:#D7DFEA}
-tr.lg-bronze .lg-badge{background:rgba(205,127,50,.17);color:#E8A667}
-.league-table .nm{font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;max-width:150px}
-tr.lg-gold .nm{color:#F3E9CF}
-.league-table .pts{width:62px;text-align:end;font-weight:700;font-size:10.5px;color:var(--ink3)}
-tr.lg-gold .pts{color:#FCD34D}
-tr.you{background:rgba(103,211,255,.10)}
-tr.you td{color:#DFF3FF}
-tr.you .nm{color:#EAF7FF;font-weight:800}
-.you-tag{display:inline-flex;margin-inline-start:5px;border-radius:999px;padding:0 6px;
-  font-size:8.5px;font-weight:800;line-height:1.8;color:#03121F;
-  background:linear-gradient(135deg,#9BE1FF,#6FD3FF);vertical-align:middle}
-.league-foot{margin-top:7px;border-top:1px solid rgba(148,163,184,.14);padding:8px 4px 2px;
-  font-size:10px;line-height:1.8;color:var(--ink3)}
-.league-foot b{color:#FCD34D;font-weight:800}
-.league-foot .next{color:var(--ink2)}
-@media (max-height:720px) and (min-width:920px){
-  .mb-glyph{height:38px;width:38px}
-  .mb-glyph svg{width:23px;height:23px}
-  .menu-topbar{padding:7px 9px 7px 11px}
-  .lgd-chip{height:34px;width:34px}
-  .lgd-chip svg{width:26px;height:26px}
-  .lgd-tx b{font-size:12px}
-  .lgd-row{padding:4px 6px}
-  .stage-canvas{min-height:220px}
-}
-@media (max-width:919px){
-  #viewMenu{overflow-y:auto}
-  .menu-shell{gap:10px;padding:10px;height:auto;min-height:100%;
-    grid-template-rows:auto auto auto}
-  .menu-topbar{padding:7px 8px 7px 10px;gap:10px}
-  .mb-glyph{height:36px;width:36px}
-  .mb-glyph svg{width:21px;height:21px}
-  .mb-title{font-size:14.5px}
-  .mb-alt{display:none}
-  .mb-pill{display:none}
-  .menu-topbar .menu-ctl{padding:4px}
-  .menu-main{display:flex;flex-direction:column;gap:10px;min-height:0}
-  /* the living stage comes first at natural height; legend and league stack below it */
-  .menu-stage{order:-1;border-radius:1rem;flex:none}
-  .menu-side{display:contents}
-  .side-card{flex:none}
-  .stage-canvas{min-height:290px}
-  .stage-head b{font-size:11px}
-  .stage-cta{flex-direction:column;align-items:stretch;gap:8px}
-  .btn-start{width:100%}
-  .st-hint{flex:none;text-align:center}
-  .lgd-chip{height:34px;width:34px}
-  .lgd-chip svg{width:26px;height:26px}
-  .lgd-tx i{white-space:normal}
-}
-#topbar #gGuide{color:#9BE1FF}
-
 /* ================= game view ================= */
 #viewGame{overflow:hidden;background:var(--bg)}
 #gameCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:default}
@@ -711,27 +543,12 @@ tr.you .lg-mini{border-color:rgba(155,225,255,.55);box-shadow:0 0 12px rgba(103,
   .ev-floaty,.ev-btn-start,.ev-pathbtn-aim,.ev-apoptosis-ring{animation:none}
 }
 </style>
+<link rel="stylesheet" href="notebook.css">
 </head>
 <body>
 
-<!-- ============ MENU : 4 fully separated zones, nothing ever overlaps ============ -->
 <div class="view on" id="viewMenu">
-  <div class="menu-shell">
-    <!-- ZONE 1 : brand bar (its own strip, apart from the cells) -->
-    <header class="menu-topbar" id="menuTopbar"></header>
-    <!-- ZONE 2 : sidebar at the top corner (stage legend + league, each its own box) -->
-    <div class="menu-main">
-      <aside class="menu-side" id="menuSide"></aside>
-      <!-- ZONE 3 : the living stage : three stacked strips; the canvas stays untouched -->
-      <section class="menu-stage">
-        <div class="stage-head" id="stageHead"></div>
-        <div class="stage-canvas"><canvas id="menuCanvas" aria-hidden="true"></canvas></div>
-        <div class="stage-cta" id="stageCta"></div>
-      </section>
-    </div>
-    <!-- ZONE 4 : footer strip -->
-    <footer class="menu-footbar" id="menuFootbar"></footer>
-  </div>
+  <main class="menu-shell" id="menuContent"></main>
 </div>
 
 <!-- ============ GAME ============ -->
@@ -741,6 +558,7 @@ tr.you .lg-mini{border-color:rgba(155,225,255,.55);box-shadow:0 0 12px rgba(103,
   <div id="bottombar"></div>
   <div id="toastStack"></div>
   <div id="phaseBanner"></div>
+  <aside class="opening-note" id="openingHint" hidden><p aria-live="polite"></p><button type="button">×</button></aside>
   <div id="modalLayer"></div>
 </div>
 
@@ -921,24 +739,7 @@ const FA = {
     { min: 25000, label: "سلول‌شناس ارشد" },
     { min: 40000, label: "استاد وزیکول‌ها" },
   ],
-  tutorial: [
-    {
-      title: "مأموریت تو",
-      body: "سلول سازندهٔ پایین صفحه مالِ توست. سلول‌های دوروبر «تقاضا» می‌دهند (پیام RNA یا بار پروتئینی: گیرنده، آنتی‌ژن، رشد) و حلقهٔ صبرشان کم‌کم خالی می‌شود. با وزیکول‌هایت تقاضاها را پاسخ بده و حیات سلول را حفظ کن.",
-    },
-    {
-      title: "چهار مسیر زیست‌سازی",
-      body: "با کلیدهای ۱ تا ۴ یا دکمه‌های پایین، وزیکول بساز: اگزوزومِ دقیق و دوربرد، میکرووزیکلِ سریع و متعادل، بلب‌ایزومِ حجیم و پرخطر، و میگراسوم که با مهاجرتِ خودِ سلول در مسیر پخش می‌شود.",
-    },
-    {
-      title: "خطرهای فضای بین‌سلولی",
-      body: "از فاز ۳ یک ماکروفاژ گشت می‌زند و وزیکول‌های بزرگ را می‌بلعد؛ اُپسونین‌ها وزیکول‌ها را علامت‌گذاری می‌کنند. با ارتقای CD47 یا انتخاب مسیرهای ریز، خودت را نجات بده!",
-    },
-    {
-      title: "آزمایشگاه MISEV",
-      body: "هرچند وقت یک‌بار آزمون علمی می‌آید: پاسخ درست = امتیاز پژوهش (RP) و پاداش. با RP بین فازها ارتقا بخر. زنجیرهٔ تحویل‌ها ضریب کمبو می‌سازد؛ هیجان همین‌جاست!",
-    },
-  ],
+  opening: { plate: "سلول‌ها و وزیکول‌ها در فضای بین‌سلولی", send: "اولین پیام RNA آماده است. اگزوزوم را بفرست.", flight: "اگزوزوم در راه است. حلقهٔ دور سلول، فرصت تحویل را نشان می‌دهد.", pin: "پیام رسید. روی یک سلول دیگر بزن تا دریافت‌کنندهٔ بعدی را انتخاب کنی." },
   guide: {
     navGoal: "هدف",
     navPlay: "تمرین عملی",
@@ -1194,24 +995,7 @@ const EN = {
     { min: 25000, label: "Senior cytologist" },
     { min: 40000, label: "Grandmaster of vesicles" },
   ],
-  tutorial: [
-    {
-      title: "Your mission",
-      body: "The producer cell at the bottom is yours. Surrounding cells raise “demands” (RNA messages or protein cargo: receptors, antigens, growth) with a draining patience ring. Answer them with your vesicles and keep the cell alive.",
-    },
-    {
-      title: "Four biogenesis routes",
-      body: "Press keys 1 to 4 or the bottom buttons to build vesicles: the precise long range exosome, the fast balanced microvesicle, the huge risky blebbisome, and the migrasome; scattered along your own cell’s migration.",
-    },
-    {
-      title: "Hazards of the intercellular space",
-      body: "From phase 3 a macrophage patrols and swallows large vesicles; opsonins tag your vesicles. Save yourself with the CD47 upgrade or by choosing tiny routes!",
-    },
-    {
-      title: "The MISEV lab",
-      body: "Every so often a science quiz appears: correct = research points (RP) and rewards. Spend RP between phases on upgrades. Delivery streaks build your combo multiplier; that’s where the thrill lives!",
-    },
-  ],
+  opening: { plate: "Cells and vesicles in the extracellular space", send: "Your first RNA message is ready. Send an exosome.", flight: "The exosome is on its way. The ring around the cell shows how long it can wait.", pin: "Message delivered. Tap another cell to choose the next recipient." },
   guide: {
     navGoal: "Goal",
     navPlay: "Hands on practice",
@@ -1467,24 +1251,7 @@ const FR = {
     { min: 25000, label: "Cytologiste senior" },
     { min: 40000, label: "Maître des vésicules" },
   ],
-  tutorial: [
-    {
-      title: "Votre mission",
-      body: "La cellule productrice en bas de l’écran est à vous. Les cellules alentour formulent des « demandes » (messages ARN ou cargos protéiques : récepteurs, antigènes, croissance) avec une bague de patience qui se vide peu à peu. Répondez avec vos vésicules et gardez la cellule en vie.",
-    },
-    {
-      title: "Quatre voies de biogenèse",
-      body: "Avec les touches 1 à 4 ou les boutons du bas, construisez des vésicules : l’exosome précis et longue portée, la microvésicule rapide et équilibrée, le blebbisome massif et risqué, et le migrasome, semé le long de la migration de votre propre cellule.",
-    },
-    {
-      title: "Les dangers de l’espace intercellulaire",
-      body: "Dès la phase 3, un macrophage patrouille et avale les grosses vésicules ; les opsonines marquent vos vésicules. Sauvez votre peau avec l’amélioration CD47 ou en choisissant des voies minuscules !",
-    },
-    {
-      title: "Le labo MISEV",
-      body: "De temps en temps, un quiz scientifique apparaît : une bonne réponse, des points de recherche (RP) et des récompenses. Dépensez les RP entre les phases en améliorations. Les livraisons enchaînées construisent votre multiplicateur de combo ; c’est là que réside le frisson !",
-    },
-  ],
+  opening: { plate: "Cellules et vésicules dans l’espace extracellulaire", send: "Ton premier message ARN est prêt. Envoie un exosome.", flight: "L’exosome est en route. L’anneau indique le temps d’attente de la cellule.", pin: "Message livré. Touche une autre cellule pour choisir le prochain destinataire." },
   guide: {
     navGoal: "Objectif",
     navPlay: "Pratique",
@@ -2302,6 +2069,8 @@ class EvEngine {
     this.lang = "fa";
     this.fontFamily = "sans-serif";
     this.nextId = 1;
+    this.lowDetail = false;
+    this.openingTargetId = null;
 
     /* clocks */
     this.simT = 0;
@@ -2379,12 +2148,37 @@ class EvEngine {
 
   /* ─── lifecycle ─── */
   resize(w, h) {
-    const first = this.W === 800 && this.H === 600 && this.targets.length === 0;
-    this.W = Math.max(320, w);
-    this.H = Math.max(420, h);
-    this.cell.x = this.W / 2;
-    this.cell.y = this.H - Math.min(238, this.H * 0.32);
-    if (first) this.seedWorld();
+    const previousW = this.W;
+    const previousH = this.H;
+    this.W = w;
+    this.H = h;
+    if (!this.started) {
+      this.cell.x = w / 2;
+      this.cell.y = h - Math.min(238, h * 0.32);
+      if (this.targets.length === 0) this.seedWorld();
+    } else if (w !== previousW || h !== previousH) {
+      const scaleX = w / previousW;
+      const scaleY = h / previousH;
+      for (const point of [this.cell, ...this.targets, ...this.vesicles, ...this.macros,
+        ...this.opsonins, ...this.bgDrift, ...this.particles, ...this.ripples, ...this.floats, this.pointer]) {
+        point.x *= scaleX;
+        point.y *= scaleY;
+      }
+      for (const m of this.macros) { m.tx *= scaleX; m.ty *= scaleY; }
+      for (const v of this.vesicles) {
+        for (const point of v.trail) { point.x *= scaleX; point.y *= scaleY; }
+      }
+      for (const trail of this.trails) {
+        trail.x1 *= scaleX; trail.x2 *= scaleX;
+        trail.y1 *= scaleY; trail.y2 *= scaleY;
+        for (const bulb of trail.bulbs) { bulb.x *= scaleX; bulb.y *= scaleY; }
+      }
+      if (this.migrating) {
+        const m = this.migrating;
+        m.x1 *= scaleX; m.x2 *= scaleX;
+        m.y1 *= scaleY; m.y2 *= scaleY;
+      }
+    }
     this.buildEcm();
   }
 
@@ -2397,7 +2191,15 @@ class EvEngine {
       vx: (Math.random() - 0.5) * 7,
       vy: (Math.random() - 0.5) * 7,
     }));
-    for (let i = 0; i < 3; i++) this.spawnTarget();
+    const starter = this.spawnTarget();
+    starter.x = this.W * 0.5;
+    starter.y = this.H * 0.32;
+    starter.demand = "rna";
+    starter.patienceMs = 32000;
+    starter.state = "active";
+    this.openingTargetId = starter.id;
+    this.spawnTarget();
+    this.spawnTarget();
   }
 
   start() { this.started = true; }
@@ -2434,12 +2236,15 @@ class EvEngine {
   }
 
   pointerDown(x, y) {
-    if (!this.started || this.dead) return;
-    if (this.aiming && !this.paused) {
+    if (!this.started || this.paused || this.dying || this.dead) return;
+    if (this.aiming) {
       const info = getPathway("migrasome");
       if (this.atp < info.atpCost) { this.emit("onToast", "noAtp", "warn"); return; }
-      const tx = _clamp(x, 60, this.W - 60);
-      const ty = _clamp(y, 90, this.H - 150);
+      const mx = Math.min(60, this.W * 0.2);
+      const top = Math.min(90, this.H * 0.24);
+      const bottom = Math.min(150, this.H * 0.33);
+      const tx = _clamp(x, mx, this.W - mx);
+      const ty = _clamp(y, top, this.H - bottom);
       const d = _dist(this.cell.x, this.cell.y, tx, ty);
       if (d < 40) { this.aiming = false; return; }
       this.atp -= info.atpCost;
@@ -2447,7 +2252,10 @@ class EvEngine {
       const trail = { x1: this.cell.x, y1: this.cell.y, x2: this.cell.x, y2: this.cell.y, life: 7, maxLife: 7, bulbs: [] };
       this.trails.push(trail);
       this.activeTrail = trail;
-      this.migrating = { x1: this.cell.x, y1: this.cell.y, x2: tx, y2: ty, t: 0, dur: d / spd, lastBulbAt: 0 };
+      this.migrating = {
+        x1: this.cell.x, y1: this.cell.y, x2: tx, y2: ty,
+        t: 0, dur: d / spd, distance: d, nextBulbAt: 0,
+      };
       if (!this.discovered.has("migrasome")) {
         this.discovered.add("migrasome");
         this.emit("onDiscovery", "migrasome");
@@ -2458,6 +2266,7 @@ class EvEngine {
     /* pin a target */
     const hit = this.targets.find((t) => t.state === "active" && _dist(x, y, t.x, t.y) < t.r + 16);
     this.pinned = hit ? (this.pinned === hit.id ? null : hit.id) : null;
+    if (this.pinned !== null) this.emit("onTargetPinned");
   }
 
   pointerMove(x, y) {
@@ -2544,6 +2353,8 @@ class EvEngine {
     if (act.length === 0) return null;
     const pin = this.pinned ? act.find((t) => t.id === this.pinned) : null;
     if (pin && this.cargo[pin.demand] > 0) return pin;
+    const opening = act.find((t) => t.id === this.openingTargetId);
+    if (opening && this.delivered === 0 && this.cargo.rna > 0) return opening;
     let best = null;
     let bestScore = -1;
     for (const t of act) {
@@ -2561,19 +2372,22 @@ class EvEngine {
     const id = this.nextId++;
     const demand = DEMAND_KINDS[Math.floor(Math.random() * DEMAND_KINDS.length)];
     const big = this.phase >= 2 && Math.random() < 0.22;
-    const margin = 80;
+    const margin = Math.min(80, this.W * 0.22);
+    const upperEdge = Math.min(150, this.H * 0.27);
+    const fieldTop = Math.max(upperEdge, this.H * 0.18);
+    const fieldHeight = this.H * 0.62 - fieldTop;
     let x = 0;
     let y = 0;
     for (let i = 0; i < 12; i++) {
       x = margin + Math.random() * (this.W - margin * 2);
-      y = this.H * 0.17 + Math.random() * (this.H * 0.44);
+      y = fieldTop + Math.random() * fieldHeight;
       const okDist = this.targets.every(
         (t) => (t.state === "incoming" || t.state === "active") ? _dist(x, y, t.x, t.y) > 120 : true,
       );
       if (okDist && _dist(x, y, this.cell.x, this.cell.y) > 190) break;
     }
     const patienceMs = Math.max(11, 24 - (this.phase - 1) * 1.8) * (big ? 1.8 : 1) * 1000;
-    this.targets.push({
+    const target = {
       id, x, y,
       r: big ? 36 : 30,
       demand,
@@ -2584,7 +2398,9 @@ class EvEngine {
       state: "incoming",
       stateT: 0,
       seed: Math.random() * 100,
-    });
+    };
+    this.targets.push(target);
+    return target;
   }
 
   spawnMacro() {
@@ -2675,6 +2491,7 @@ class EvEngine {
     this.burst(t.x, t.y, info.color, 12, 80);
     this.ripple(t.x, t.y, info.color, t.r + 46);
     this.emit("onSfx", "fuse");
+    if (this.delivered === 1) this.emit("onFirstDelivery");
     this.checkFlag("firstDelivery", this.delivered >= 1, "firstDelivery", "good");
     this.checkFlag("del10", this.delivered >= 10, "del10", "good");
     this.checkFlag("del25", this.delivered >= 25, "del25", "good");
@@ -2805,21 +2622,22 @@ class EvEngine {
       const f = _clamp(m.t / m.dur, 0, 1);
       const nx = _lerp(m.x1, m.x2, f);
       const ny = _lerp(m.y1, m.y2, f);
-      const moved = _dist(m.lastBulbAt === 0 ? m.x1 : this.cell.x, m.lastBulbAt === 0 ? m.y1 : this.cell.y, nx, ny);
+      const trail = this.activeTrail;
       const bulbEvery = 84 / Math.pow(1.18, this.upg.lame);
-      if ((moved > bulbEvery || m.lastBulbAt === 0) && this.activeTrail) {
-        m.lastBulbAt = 1;
-        this.activeTrail.bulbs.push({
-          x: nx + (Math.random() - 0.5) * 14,
-          y: ny + (Math.random() - 0.5) * 14,
+      while (m.nextBulbAt <= f * m.distance) {
+        const along = m.nextBulbAt / m.distance;
+        trail.bulbs.push({
+          x: _lerp(m.x1, m.x2, along),
+          y: _lerp(m.y1, m.y2, along),
           r: 12 + Math.random() * 5,
-          life: 7,
+          life: trail.maxLife,
           served: [],
           seed: Math.random() * 100,
         });
-        this.activeTrail.x2 = nx;
-        this.activeTrail.y2 = ny;
+        m.nextBulbAt += bulbEvery;
       }
+      trail.x2 = nx;
+      trail.y2 = ny;
       this.cell.x = nx;
       this.cell.y = ny;
       if (f >= 1) {
@@ -2845,8 +2663,6 @@ class EvEngine {
           t.patience = 0;
           this.failTarget(t);
         }
-      } else if ((t.state === "satisfied" || t.state === "failed") && t.stateT > 0.8) {
-        t.stateT = 0;
       }
     }
     this.targets = this.targets.filter((t) => !(t.state === "satisfied" || t.state === "failed") || t.stateT < 0.8);
@@ -2923,7 +2739,7 @@ class EvEngine {
 
     /* migrasome trails */
     for (const tr of this.trails) {
-      tr.life -= sdt;
+      if (tr !== this.activeTrail) tr.life -= sdt;
       const radius = 115 * Math.pow(1.25, this.upg.lame);
       for (const b of tr.bulbs) {
         b.life -= sdt;
@@ -2939,7 +2755,7 @@ class EvEngine {
       }
       tr.bulbs = tr.bulbs.filter((b) => b.life > 0);
     }
-    this.trails = this.trails.filter((t) => t.life > 0 && t.bulbs.length > 0);
+    this.trails = this.trails.filter((t) => t === this.activeTrail || (t.life > 0 && t.bulbs.length > 0));
 
     /* macrophages */
     for (const m of this.macros) {
@@ -3017,7 +2833,8 @@ class EvEngine {
       this.emit("onPhaseClear", this.phase);
     }
     this.labT += sdt;
-    if (this.labT >= this.labEvery) {
+    const labDelay = this.labTotal === 0 && this.phase === 1 ? 62 : this.labEvery;
+    if (!this.paused && this.labT >= labDelay) {
       this.labT = 0;
       this.paused = true;
       this.checkFlag("lab", true, "lab", "info");
@@ -3074,27 +2891,15 @@ class EvEngine {
       ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
     }
     /* background */
-    const g = ctx.createLinearGradient(0, 0, 0, this.H);
-    g.addColorStop(0, "#04070E");
-    g.addColorStop(0.55, "#081226");
-    g.addColorStop(1, "#0C1B33");
-    ctx.fillStyle = g;
+    ctx.fillStyle = "#182c27";
     ctx.fillRect(0, 0, this.W, this.H);
-
-    /* cell halo */
-    const cg = ctx.createRadialGradient(this.cell.x, this.cell.y, 20, this.cell.x, this.cell.y, 340);
-    const comboCol = this.combo >= 5 ? "#9BE1FF" : "#3E6FA8";
-    cg.addColorStop(0, "rgba(111, 214, 255, 0.10)");
-    cg.addColorStop(0.5, "rgba(62, 111, 168, 0.05)");
-    cg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = cg;
-    ctx.fillRect(0, 0, this.W, this.H);
+    const comboCol = this.combo >= 5 ? "#9BE1FF" : "#6eafa0";
 
     /* ECM fibers (parallax) */
     if (this.ecmCanvas) {
       ctx.globalAlpha = 0.9;
-      const off = (t * 2.2) % this.H;
-      ctx.drawImage(this.ecmCanvas, 0, off - this.H);
+      const off = this.lowDetail ? 0 : (t * 2.2) % this.H;
+      if (off > 0) ctx.drawImage(this.ecmCanvas, 0, off - this.H);
       ctx.drawImage(this.ecmCanvas, 0, off);
       ctx.globalAlpha = 1;
     }
@@ -3164,7 +2969,7 @@ class EvEngine {
       if (f.kind === "score" || f.kind === "rp") txt = `+${faNum(f.n === undefined ? (f.kind === "rp" ? 1 : 0) : f.n, this.lang)}`;
       else txt = (S.toasts && S.toasts[f.key]) || "";
       ctx.shadowColor = "rgba(0,0,0,0.6)";
-      ctx.shadowBlur = 6;
+      ctx.shadowBlur = this.lowDetail ? 0 : 6;
       ctx.fillText(txt, f.x, y);
       ctx.shadowBlur = 0;
     }
@@ -3196,13 +3001,6 @@ class EvEngine {
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, this.W, this.H);
     }
-    /* vignette */
-    const vg2 = ctx.createRadialGradient(this.W / 2, this.H / 2, this.H * 0.35, this.W / 2, this.H / 2, this.H * 0.85);
-    vg2.addColorStop(0, "rgba(0,0,0,0)");
-    vg2.addColorStop(1, "rgba(2, 4, 8, 0.55)");
-    ctx.fillStyle = vg2;
-    ctx.fillRect(0, 0, this.W, this.H);
-
     ctx.restore();
   }
 
@@ -3257,24 +3055,21 @@ class EvEngine {
     ctx.save();
     ctx.globalAlpha = alpha;
     /* target cell body */
-    const bg = ctx.createRadialGradient(tg.x - R * 0.3, tg.y - R * 0.3, R * 0.2, tg.x, tg.y, R);
-    bg.addColorStop(0, "rgba(43, 66, 110, 0.95)");
-    bg.addColorStop(1, "rgba(16, 28, 50, 0.92)");
-    ctx.fillStyle = bg;
+    ctx.fillStyle = tg.id === this.openingTargetId ? "#305e53" : "#293e3b";
     this.blobPath(ctx, tg.x, tg.y, R, 0.03, t * 0.7 + tg.seed);
     ctx.fill();
-    ctx.strokeStyle = tg.state === "failed" ? "rgba(228, 106, 106, 0.8)" : "rgba(139, 158, 196, 0.55)";
+    ctx.strokeStyle = tg.state === "failed" ? "#e69a87" : "#7db8a9";
     ctx.lineWidth = 1.6;
     ctx.stroke();
     /* nucleus */
-    ctx.fillStyle = "rgba(111, 134, 186, 0.5)";
+    ctx.fillStyle = "#48796e";
     ctx.beginPath();
     ctx.arc(tg.x + R * 0.18, tg.y + R * 0.1, R * 0.34, 0, Math.PI * 2);
     ctx.fill();
     /* patience ring */
     if (tg.state === "active" || tg.state === "incoming") {
       const ringR = R + 9;
-      const col = tg.patience > 0.5 ? "rgba(190, 214, 248, 0.85)" : tg.patience > 0.25 ? "rgba(240, 178, 90, 0.95)" : "rgba(228, 106, 106, 0.95)";
+      const col = tg.patience > 0.5 ? "rgba(193, 225, 203, 0.88)" : tg.patience > 0.25 ? "rgba(240, 178, 90, 0.95)" : "rgba(228, 106, 106, 0.95)";
       ctx.strokeStyle = "rgba(255,255,255,0.08)";
       ctx.lineWidth = 3.4;
       ctx.beginPath();
@@ -3331,7 +3126,7 @@ class EvEngine {
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.shadowColor = color;
-    ctx.shadowBlur = 7;
+    ctx.shadowBlur = this.lowDetail ? 0 : 7;
     if (kind === "rna") {
       /* RNA hairpin */
       ctx.beginPath();
@@ -3545,29 +3340,31 @@ class EvEngine {
       ctx.globalAlpha = 1;
     }
     /* outer halo */
-    ctx.globalCompositeOperation = "lighter";
-    const og = ctx.createRadialGradient(c.x, c.y, R * 0.6, c.x, c.y, R * 1.8);
-    og.addColorStop(0, this.dying ? "rgba(228,106,106,0.22)" : "rgba(111, 214, 255, 0.16)");
-    og.addColorStop(1, "rgba(111, 214, 255, 0)");
-    ctx.fillStyle = og;
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, R * 1.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalCompositeOperation = "source-over";
+    if (!this.lowDetail) {
+      ctx.globalCompositeOperation = "lighter";
+      const og = ctx.createRadialGradient(c.x, c.y, R * 0.6, c.x, c.y, R * 1.8);
+      og.addColorStop(0, this.dying ? "rgba(228,106,106,0.22)" : "rgba(157, 212, 171, 0.16)");
+      og.addColorStop(1, "transparent");
+      ctx.fillStyle = og;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, R * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+    }
     /* membrane */
     const wob = this.dying ? 0.3 : 0.045;
-    ctx.fillStyle = "rgba(23, 38, 66, 0.94)";
-    ctx.strokeStyle = this.dying ? "rgba(228,106,106,0.85)" : "rgba(159, 200, 255, 0.75)";
+    ctx.fillStyle = "#284d43";
+    ctx.strokeStyle = this.dying ? "#d98572" : "#c2dcb2";
     ctx.lineWidth = 2.4;
     this.blobPath(ctx, c.x, c.y, R, wob, t * 1.6);
     ctx.fill();
     ctx.stroke();
     /* nucleus */
-    ctx.fillStyle = "rgba(38, 62, 105, 0.95)";
+    ctx.fillStyle = "#214039";
     ctx.beginPath();
     ctx.arc(c.x + R * 0.12, c.y - R * 0.08, R * 0.36, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "rgba(126, 160, 220, 0.8)";
+    ctx.fillStyle = "#b0c497";
     ctx.beginPath();
     ctx.arc(c.x + R * 0.2, c.y - R * 0.16, R * 0.12, 0, Math.PI * 2);
     ctx.fill();
@@ -3603,7 +3400,7 @@ class EvEngine {
       const br = info.radius * 1.35 * frac + 3;
       ctx.save();
       ctx.shadowColor = info.color;
-      ctx.shadowBlur = 16;
+      ctx.shadowBlur = this.lowDetail ? 0 : 16;
       ctx.fillStyle = this.rgba(info.color, 0.4);
       ctx.strokeStyle = info.color;
       ctx.lineWidth = 2;
@@ -3693,7 +3490,7 @@ class EvEngine {
     ctx.lineWidth = 1.6;
     ctx.lineCap = "round";
     ctx.shadowColor = "rgba(217, 226, 242, 0.8)";
-    ctx.shadowBlur = 5;
+    ctx.shadowBlur = this.lowDetail ? 0 : 5;
     ctx.beginPath();
     ctx.moveTo(0, 6);
     ctx.lineTo(0, -2);
@@ -4036,437 +3833,72 @@ function courseProgressText() {
   return `${faNum(d, STATE.lang)} ${S.common.ofWord} ${faNum(total, STATE.lang)} ${S.common.lessonWord}`;
 }
 
-/* ═══════════ league mini stages : a tiny live animation inside every rank row ═══════════ */
-const LEAGUE_MINIS = { sets: [] };
-const LEAGUE_MINI_COUNTS = [13, 10, 8, 6, 4, 3, 2]; /* row 0 grandmaster … row 6 trainee */
-function bindLeagueMinis() {
-  LEAGUE_MINIS.sets = [];
-  document.querySelectorAll("#viewMenu .lg-mini").forEach((cv) => {
-    const tier = Math.max(0, Math.min(6, parseInt(cv.dataset.tier || "6", 10)));
-    const colors = PATHWAYS.map((p) => p.color);
-    const parts = [];
-    for (let i = 0; i < (LEAGUE_MINI_COUNTS[tier] || 3); i++) {
-      parts.push({
-        x: 6 + Math.random() * 50,
-        y: 5 + Math.random() * 22,
-        a: Math.random() * Math.PI * 2,
-        v: 9 + Math.random() * 15,
-        turn: (Math.random() - 0.5) * 2.2,
-        r: 1.5 + Math.random() * 2.1,
-        c: colors[i % colors.length],
-      });
-    }
-    LEAGUE_MINIS.sets.push({ cv, ctx: cv.getContext("2d"), parts, dpr: Math.min(2, window.devicePixelRatio || 1) });
-  });
-}
-function tickLeagueMinis() {
-  if (!document.getElementById("viewMenu").classList.contains("on")) return;
-  for (const s of LEAGUE_MINIS.sets) {
-    if (!s.cv.isConnected || s.cv.clientWidth === 0) continue;
-    const w = s.cv.clientWidth, h = s.cv.clientHeight;
-    if (s.cv.width !== Math.floor(w * s.dpr)) {
-      s.cv.width = Math.floor(w * s.dpr);
-      s.cv.height = Math.floor(h * s.dpr);
-    }
-    s.ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-    s.ctx.fillStyle = "#04070E";
-    s.ctx.fillRect(0, 0, w, h);
-    for (const p of s.parts) {
-      p.a += p.turn * 0.016;
-      p.x += Math.cos(p.a) * p.v * 0.016;
-      p.y += Math.sin(p.a) * p.v * 0.016;
-      if (p.x < 6) { p.x = 6; p.a = Math.PI - p.a; p.turn = -p.turn; }
-      else if (p.x > w - 6) { p.x = w - 6; p.a = Math.PI - p.a; p.turn = -p.turn; }
-      if (p.y < 6) { p.y = 6; p.a = -p.a; p.turn = -p.turn; }
-      else if (p.y > h - 6) { p.y = h - 6; p.a = -p.a; p.turn = -p.turn; }
-      const g = s.ctx.createRadialGradient(p.x, p.y, 0.4, p.x, p.y, p.r * 2.8);
-      g.addColorStop(0, p.c + "55");
-      g.addColorStop(1, p.c + "00");
-      s.ctx.fillStyle = g;
-      s.ctx.beginPath();
-      s.ctx.arc(p.x, p.y, p.r * 2.8, 0, Math.PI * 2);
-      s.ctx.fill();
-      s.ctx.beginPath();
-      s.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      s.ctx.fillStyle = p.c;
-      s.ctx.fill();
-    }
-  }
-}
-
-/* ═══════════ MENU ═══════════ */
 function leagueRows(S) {
-  const n = S.ranks.length;
-  const curIdx = S.ranks.reduce((acc, r, i) => (STATE.highScore >= r.min ? i : acc), 0);
-  const rows = [...S.ranks].reverse().map((r, i) => {
-    const isYou = n - 1 - i === curIdx;
-    const medal = i === 0 ? "lg-gold" : i === 1 ? "lg-silver" : i === 2 ? "lg-bronze" : "";
-    const pts = (i === 0 ? faNum(r.min, STATE.lang) + "+" : faNum(r.min, STATE.lang));
-    return `<tr class="${medal}${isYou ? " you" : ""}">
-      <td class="pos"><span class="lg-badge tnum">${faNum(i + 1, STATE.lang)}</span></td>
-      <td class="mini"><canvas class="lg-mini" data-tier="${i}" aria-hidden="true"></canvas></td>
-      <td class="nm">${r.label}${isYou ? `<span class="you-tag">${S.menu.leagueYou}</span>` : ""}</td>
-      <td class="pts tnum">${pts}</td>
-    </tr>`;
+  const curIdx = S.ranks.reduce((acc, rank, i) => STATE.highScore >= rank.min ? i : acc, 0);
+  const rows = [...S.ranks].reverse().map((rank, i) => {
+    const isYou = S.ranks.length - 1 - i === curIdx;
+    return `<tr${isYou ? ' class="you"' : ""}><td>${rank.label}${isYou ? ` · ${S.menu.leagueYou}` : ""}</td>
+      <td class="tnum">${faNum(rank.min, STATE.lang)}${i === 0 ? "+" : ""}</td></tr>`;
   }).join("");
-  const next = S.ranks[curIdx + 1] || null;
-  let foot;
-  if (STATE.highScore > 0 && !next)
-    foot = `${S.menu.leagueRecord}: <b class="tnum">${faNum(STATE.highScore, STATE.lang)}</b> · ${S.menu.leagueTop}`;
-  else if (STATE.highScore > 0)
-    foot = `${S.menu.leagueRecord}: <b class="tnum">${faNum(STATE.highScore, STATE.lang)}</b><br><span class="next">${S.menu.leagueNext}: <b class="tnum">${faNum(next.min - STATE.highScore, STATE.lang)}</b> ${S.menu.leaguePtsUnit}</span>`;
-  else foot = S.menu.leagueNoRecord;
+  const foot = STATE.highScore > 0
+    ? `${S.menu.leagueRecord} · ${faNum(STATE.highScore, STATE.lang)}` : S.menu.leagueNoRecord;
   return { rows, foot, curRank: S.ranks[curIdx].label };
 }
 
-/* ═══════════ MENU : four fully separated zones ═══════════ */
+const MENU_MICROGRAPH = {
+  fa: { task: "برای فرستادن اولین پیام RNA، یک اگزوزوم بساز.", subject: "وزیکول‌های خارج‌سلولیِ تیموس انسان", method: "میکروسکوپ الکترونی عبوری" },
+  en: { task: "Make an exosome to send your first RNA message.", subject: "Extracellular vesicles from the human thymus", method: "Transmission electron micrograph" },
+  fr: { task: "Fabrique un exosome pour envoyer ton premier message ARN.", subject: "Vésicules extracellulaires du thymus humain", method: "Micrographie électronique en transmission" },
+};
+
 function renderMenu() {
-  const S = STR[STATE.lang];
-  /* ── zone 1 : brand bar (its own strip; the message is never among the cells) ── */
-  document.getElementById("menuTopbar").innerHTML = `
-    <div class="mb-lock">
-      <span class="mb-glyph">${pathwayGlyph("exosome", 26, "#9BE1FF")}</span>
-      <span class="mb-text">
-        <span class="mb-title">${S.meta.title}</span>
-        <span class="mb-alt">${S.menu.titleAlt}</span>
-      </span>
-      <span class="mb-pill">${icon("book", 13)}<span>${S.menu.brandPill}</span></span>
-    </div>
-    <div class="menu-ctl">
-      <button class="ev-iconbtn menu-langbtn" id="btnLangMenu" title="${S.common.language}">${icon("lang", 15)}<span>${S.common.language}</span></button>
-      <button class="ev-iconbtn" id="btnSfxMenu" title="${S.common.sound}">${STATE.soundOn ? icon("vol") : icon("volx")}</button>
-      <button class="ev-iconbtn" id="btnMusicMenu" title="${S.common.music}">${icon("music", 16)}</button>
-    </div>
-  `;
-  /* ── zone 2a : sidebar at the top corner : stage legend card + league card ── */
-  const L = leagueRows(S);
-  document.getElementById("menuSide").innerHTML = `
-    <div class="side-card">
-      <div class="sc-head">${icon("book", 15)}<b>${S.menu.legendTitle}</b><span class="sc-sub">${S.menu.legendSub}</span></div>
-      <div class="lgd-rows">
-        ${PATHWAYS.map((pw) => `
-          <div class="lgd-row" title="${pw.name[STATE.lang]}">
-            <span class="lgd-chip">${pathwayGlyph(pw.kind, 30, pw.color)}</span>
-            <span class="lgd-tx">
-              <b>${pw.name[STATE.lang].split(" · ")[0]}</b>
-              <i>${pw.size[STATE.lang]}</i>
-            </span>
-          </div>`).join("")}
+  const lang = STATE.lang;
+  const S = STR[lang];
+  const league = leagueRows(S);
+  const photo = MENU_MICROGRAPH[lang];
+  const menu = document.getElementById("menuContent");
+  const leagueOpen = document.getElementById("menuLeague")?.open;
+  const focusedId = menu.contains(document.activeElement) ? document.activeElement.id : null;
+  menu.innerHTML = `
+    <header class="notebook-header">
+      <h1 class="notebook-title">${S.meta.title}</h1>
+      <div class="notebook-controls">
+        <button type="button" id="btnLangMenu" title="${S.common.language}">${S.common.language}</button>
+        <button type="button" id="btnSfxMenu" aria-label="${S.common.sound}" aria-pressed="${STATE.soundOn}">${STATE.soundOn ? icon("vol") : icon("volx")}</button>
+        <button type="button" id="btnMusicMenu" aria-label="${S.common.music}" aria-pressed="${STATE.musicOn}">${icon("music", 16)}</button>
       </div>
-      <div class="lgd-note">${S.menu.legendNote}</div>
-      <button class="lgd-more" id="btnGuideMenu" type="button">
-        ${icon("book", 13)}<span>${S.menu.courseCta}</span>
-        <span class="lgd-more-sub">${courseProgressText()}</span>
-      </button>
+    </header>
+    <div class="notebook-entry">
+      <p class="notebook-lead">${photo.task}</p>
+      <button type="button" class="notebook-start" id="btnStart">${S.common.start}</button>
     </div>
-    <div class="side-card league-card">
-      <div class="league-body">
-        <div class="league-head">${icon("trophy", 14)}<b>${S.menu.leagueTitle}</b></div>
-        <div class="league-cap">${S.menu.leagueCap}</div>
-        <table class="league-table"><tbody>${L.rows}</tbody></table>
-        <div class="league-foot">${L.foot}</div>
-      </div>
+    <figure class="notebook-figure">
+      <img src="vesicle-micrograph.png" width="960" height="475" alt="${photo.subject} · ${photo.method}">
+      <figcaption>
+        <span>${photo.subject} · ${photo.method}</span>
+        <small><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0067554" target="_blank" rel="noopener noreferrer"><bdi>Skogberg et al., 2013</bdi></a> ·
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small>
+      </figcaption>
+    </figure>
+    <div class="notebook-reference">
+      <button type="button" class="notebook-guide" id="btnGuideMenu">${S.menu.courseCta} <small>${courseProgressText()}</small></button>
+      <details class="notebook-league" id="menuLeague"${leagueOpen ? " open" : ""}>
+        <summary>${S.menu.leagueTitle}</summary>
+        <p class="notebook-score">${league.foot}</p>
+        <table class="notebook-rank"><tbody>${league.rows}</tbody></table>
+      </details>
     </div>
-  `;
-  /* ── zone 2b : the living stage : head strip + pure canvas + cta strip ── */
-  document.getElementById("stageHead").innerHTML = `
-    <span class="st-dot"></span><b>${S.menu.stageTitle}</b>
-    <span class="st-live tnum" id="stageLive"></span>
-  `;
-  document.getElementById("stageCta").innerHTML = `
-    <button class="ev-btn-primary ev-btn-start btn-start" id="btnStart">${icon("play", 18)}<span>${S.common.start}</span></button>
-    <button class="ev-btn-ghost btn-course" id="btnCourseMenu">${icon("book", 15)}<span>${S.menu.courseCta}</span><span class="btn-course-sub">${courseProgressText()}</span></button>
-    <div class="st-hint">${S.menu.startHint}</div>
-  `;
-  /* ── zone 4 : footer strip ── */
-  document.getElementById("menuFootbar").innerHTML = `<span>${S.meta.credit}</span>`;
-  document.getElementById("btnStart").addEventListener("click", () => {
+    <footer class="notebook-credit">${S.meta.credit}</footer>`;
+  document.getElementById("btnStart").onclick = () => {
     sfx.unlock(); sfx.click(); sfx.setMusic(STATE.musicOn && STATE.soundOn);
     startRun();
-  });
-  document.getElementById("btnGuideMenu").addEventListener("click", () => {
-    sfx.unlock(); sfx.click();
-    STATE.guideReturn = "menu";
-    openGuide();
-  });
-  document.getElementById("btnCourseMenu").addEventListener("click", () => {
-    sfx.unlock(); sfx.click();
-    STATE.guideReturn = "menu";
-    openGuide();
-  });
-  bindLeagueMinis();
-  document.getElementById("btnLangMenu").addEventListener("click", () => { sfx.unlock(); sfx.click(); toggleLang(); });
-  document.getElementById("btnSfxMenu").addEventListener("click", () => { sfx.unlock(); toggleSound(); });
-  document.getElementById("btnMusicMenu").addEventListener("click", () => { sfx.unlock(); toggleMusic(); });
-}
-
-/* ambient canvas: the four vesicle families, many circles always moving */
-const MENU_FX = { raf: 0 };
-function startMenuAmbient() {
-  const cv = document.getElementById("menuCanvas");
-  const ctx = cv.getContext("2d");
-  if (!ctx) return;
-  let W = 0, H = 0;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const resize = () => {
-    W = cv.clientWidth; H = cv.clientHeight;
-    cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
-  resize();
-  window.addEventListener("resize", resize);
-  /* one population per vesicle family : several circles of each, all moving at once */
-  const SPEC = [
-    { kind: "exosome", n: 8, rMin: 4, rMax: 7, vMin: 9, vMax: 16 },
-    { kind: "ectosome", n: 6, rMin: 9, rMax: 13, vMin: 11, vMax: 20 },
-    { kind: "migrasome", n: 3, rMin: 13, rMax: 18, vMin: 14, vMax: 24 },
-    { kind: "blebbisome", n: 2, rMin: 24, rMax: 34, vMin: 3, vMax: 7 },
-  ];
-  const floaters = [];
-  for (const sp of SPEC) {
-    const pw = getPathway(sp.kind);
-    for (let i = 0; i < sp.n; i++) {
-      const f = {
-        kind: sp.kind, color: pw.color,
-        label: sp.kind === "migrasome" || sp.kind === "blebbisome",
-        x: Math.random() * (W || 800), y: Math.random() * (H || 600),
-        a: Math.random() * Math.PI * 2,
-        v: sp.vMin + Math.random() * (sp.vMax - sp.vMin),
-        turn: (Math.random() - 0.5) * 0.22,
-        r: sp.rMin + Math.random() * (sp.rMax - sp.rMin),
-        seed: Math.random() * 100,
-        trail: [], dots: [],
-      };
-      if (sp.kind === "migrasome") {
-        const nd = 5 + Math.floor(Math.random() * 3);
-        for (let d = 0; d < nd; d++)
-          f.dots.push({ a: Math.random() * Math.PI * 2, d: 0.15 + Math.random() * 0.5, s: 0.09 + Math.random() * 0.08 });
-      }
-      if (sp.kind === "blebbisome") {
-        const nd = 3 + Math.floor(Math.random() * 2);
-        for (let d = 0; d < nd; d++)
-          f.dots.push({ a: Math.random() * Math.PI * 2, d: 0.15 + Math.random() * 0.45, s: 0.1 + Math.random() * 0.09 });
-      }
-      floaters.push(f);
-    }
-  }
-  const specks = Array.from({ length: 40 }, () => ({
-    x: Math.random() * 800,
-    y: Math.random() * 600,
-    r: 0.6 + Math.random() * 1.4,
-    a: 0.06 + Math.random() * 0.13,
-  }));
-  let t = 0, liveTick = 0;
-
-  /* per family rendering, faithful to each biogenesis identity */
-  function drawFloater(f) {
-    const c = f.color;
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    const gl = ctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, f.r * 2.2);
-    gl.addColorStop(0, `${c}44`);
-    gl.addColorStop(1, `${c}00`);
-    ctx.fillStyle = gl;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    if (f.kind === "blebbisome") {
-      /* organelle rich giant : actively blebbing blob, no nucleus */
-      const R = f.r * (1 + 0.05 * Math.sin(t * 0.9 + f.seed));
-      ctx.beginPath();
-      for (let i = 0; i <= 22; i++) {
-        const a = (i / 22) * Math.PI * 2;
-        const rr = R * (1 + Math.sin(a * 3 + t * 1.6 + f.seed) * 0.07 + Math.sin(a * 5 - t * 1.1) * 0.04);
-        const px = f.x + Math.cos(a) * rr, py = f.y + Math.sin(a) * rr;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fillStyle = `${c}1E`;
-      ctx.strokeStyle = `${c}AA`;
-      ctx.lineWidth = 1.5;
-      ctx.fill();
-      ctx.stroke();
-      for (const d of f.dots) {
-        const da = d.a + t * 0.25;
-        const dx = f.x + Math.cos(da) * R * d.d, dy = f.y + Math.sin(da) * R * d.d;
-        ctx.beginPath();
-        ctx.ellipse(dx, dy, f.r * d.s, f.r * d.s * 0.75, da, 0, Math.PI * 2);
-        ctx.fillStyle = `${c}50`;
-        ctx.fill();
-        ctx.strokeStyle = `${c}99`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-    } else if (f.kind === "migrasome") {
-      /* raspberry pouch riding its retraction fiber */
-      if (f.trail.length > 3) {
-        ctx.save();
-        ctx.setLineDash([2, 5]);
-        ctx.strokeStyle = `${c}55`;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(f.trail[0][0], f.trail[0][1]);
-        for (let i = 1; i < f.trail.length; i++) ctx.lineTo(f.trail[i][0], f.trail[i][1]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        for (const k of [0.35, 0.7]) {
-          const p = f.trail[Math.floor(f.trail.length * k)];
-          if (p) {
-            ctx.beginPath();
-            ctx.arc(p[0], p[1], 1.8, 0, Math.PI * 2);
-            ctx.fillStyle = `${c}88`;
-            ctx.fill();
-          }
-        }
-        ctx.restore();
-      }
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `${c}22`;
-      ctx.strokeStyle = `${c}CC`;
-      ctx.lineWidth = 1.4;
-      ctx.fill();
-      ctx.stroke();
-      for (const d of f.dots) {
-        const da = d.a + t * 0.5;
-        ctx.beginPath();
-        ctx.arc(f.x + Math.cos(da) * f.r * d.d, f.y + Math.sin(da) * f.r * d.d, Math.max(1.2, f.r * d.s), 0, Math.PI * 2);
-        ctx.fillStyle = `${c}AA`;
-        ctx.fill();
-      }
-    } else if (f.kind === "ectosome") {
-      /* microvesicle : vesicle budding straight off the membrane */
-      const bud = f.r * 0.42;
-      const ba = f.seed + t * 0.6;
-      const bx = f.x + Math.cos(ba) * (f.r + bud * 0.8);
-      const by = f.y + Math.sin(ba) * (f.r + bud * 0.8);
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `${c}22`;
-      ctx.strokeStyle = `${c}CC`;
-      ctx.lineWidth = 1.5;
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(bx, by, bud, 0, Math.PI * 2);
-      ctx.fillStyle = `${c}30`;
-      ctx.fill();
-      ctx.strokeStyle = `${c}CC`;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r * 0.28, 0, Math.PI * 2);
-      ctx.fillStyle = `${c}70`;
-      ctx.fill();
-    } else {
-      /* exosome : small endosomal vesicle with satellites and a faint halo */
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `${c}33`;
-      ctx.strokeStyle = `${c}DD`;
-      ctx.lineWidth = 1.3;
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r * 0.35, 0, Math.PI * 2);
-      ctx.fillStyle = c;
-      ctx.fill();
-      ctx.save();
-      ctx.setLineDash([2, 4]);
-      ctx.strokeStyle = `${c}55`;
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r * 1.7, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-      for (let i = 0; i < 3; i++) {
-        const a = f.seed + (i / 3) * Math.PI * 2 + t * 0.9;
-        ctx.beginPath();
-        ctx.arc(f.x + Math.cos(a) * f.r * 1.7, f.y + Math.sin(a) * f.r * 1.7, 1.3, 0, Math.PI * 2);
-        ctx.fillStyle = `${c}CC`;
-        ctx.fill();
-      }
-    }
-
-    /* name labels under the two large families : a dark pill with a hairline
-       border keeps them readable over any glow; flips above the vesicle when
-       close to the bottom edge, and stays inside the panel horizontally */
-    if (f.label) {
-      const name = getPathway(f.kind).name[STATE.lang].split(" · ")[0];
-      ctx.font = "11px Vazirmatn, sans-serif";
-      ctx.textAlign = "center";
-      const tw = ctx.measureText(name).width;
-      let lx = f.x, ly = f.y + f.r + 17;
-      if (ly + 10 > H) ly = f.y - f.r - 9;
-      const pw = tw + 15, ph = 19;
-      /* clamp the whole pill inside the canvas so it can never clip */
-      const rx = Math.max(2, Math.min(W - pw - 2, lx - pw / 2));
-      const ry = Math.max(2, Math.min(H - ph - 2, ly - 13));
-      ctx.fillStyle = "rgba(4,8,16,.82)";
-      ctx.strokeStyle = "rgba(148,163,184,.30)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(rx, ry, pw, ph, 9);
-      else ctx.rect(rx, ry, pw, ph);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "rgba(220,232,246,.92)";
-      ctx.fillText(name, rx + pw / 2, ry + 13.5);
-    }
-  }
-
-  const loop = () => {
-    MENU_FX.raf = requestAnimationFrame(loop);
-    /* the stage and the league mini stages only draw while the menu is on screen */
-    if (!document.getElementById("viewMenu").classList.contains("on")) return;
-    if (cv.clientWidth > 0 && (cv.clientWidth !== W || cv.clientHeight !== H)) resize();
-    t += 0.016;
-    tickLeagueMinis();
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#04070E");
-    g.addColorStop(1, "#0B1A30");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-    for (const s of specks) {
-      ctx.fillStyle = `rgba(139,152,180,${s.a})`;
-      ctx.beginPath();
-      ctx.arc((s.x + t * 4) % W, (s.y + Math.sin(t * 0.3 + s.r * 9) * 8 + H) % H, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    for (const f of floaters) {
-      f.a += f.turn * 0.016 + Math.sin(t * 0.7 + f.seed) * 0.012;
-      f.x += Math.cos(f.a) * f.v * 0.016;
-      f.y += Math.sin(f.a) * f.v * 0.016;
-      /* fenced stage : vesicles softly bounce off the panel edges, never clipped.
-         The margin equals the glow radius (2.2r), so cores, buds, haloes,
-         satellites, trails and glows all stay fully inside the panel. */
-      const m = Math.min(f.r * 2.2, W / 2 - 1, H / 2 - 1);
-      if (f.x < m) { f.x = m; f.a = Math.PI - f.a; f.turn = -f.turn; f.a += (Math.random() - 0.5) * 0.4; }
-      else if (f.x > W - m) { f.x = W - m; f.a = Math.PI - f.a; f.turn = -f.turn; f.a += (Math.random() - 0.5) * 0.4; }
-      if (f.y < m) { f.y = m; f.a = -f.a; f.turn = -f.turn; f.a += (Math.random() - 0.5) * 0.4; }
-      else if (f.y > H - m) { f.y = H - m; f.a = -f.a; f.turn = -f.turn; f.a += (Math.random() - 0.5) * 0.4; }
-      if (f.kind === "migrasome") {
-        f.trail.push([f.x, f.y]);
-        if (f.trail.length > 30) f.trail.shift();
-      }
-    }
-    /* big families behind, small ones on top */
-    const order = { blebbisome: 0, migrasome: 1, ectosome: 2, exosome: 3 };
-    for (const f of [...floaters].sort((a, b) => order[a.kind] - order[b.kind])) drawFloater(f);
-    /* live counter, twice a second */
-    liveTick += 1;
-    if (liveTick % 30 === 0) {
-      const el = document.getElementById("stageLive");
-      if (el) el.textContent = faNum(floaters.length, STATE.lang) + " " + STR[STATE.lang].menu.stageLiveUnit;
-    }
+  document.getElementById("btnGuideMenu").onclick = () => {
+    sfx.unlock(); sfx.click(); STATE.guideReturn = "menu"; openGuide();
   };
-  loop();
-  MENU_FX.stop = () => {
-    cancelAnimationFrame(MENU_FX.raf);
-    window.removeEventListener("resize", resize);
-  };
+  document.getElementById("btnLangMenu").onclick = () => { sfx.unlock(); sfx.click(); toggleLang(); };
+  document.getElementById("btnSfxMenu").onclick = () => { sfx.unlock(); toggleSound(); };
+  document.getElementById("btnMusicMenu").onclick = () => { sfx.unlock(); toggleMusic(); };
 }
 
 /* ═══════════ GAME HOST ═══════════ */
@@ -4495,14 +3927,27 @@ class GameHost {
     this.manualPause = false;
     this.over = null;
     this.isNewRecord = false;
-    this.tutorial = null;
+    this.openingStep = lsGet("ev-tut-done") ? null : "send";
     this.banner = { n: 1, show: false };
     this.bannerT = 0;
     this.destroyed = false;
 
     this.engine = new EvEngine({
-      onToast: (key, tone) => this.pushToast(key, tone),
-      onDiscovery: (kind) => { this.discovery = kind; this.renderModal(); sfx.discover(); },
+      onToast: (key, tone) => {
+        if (key !== "firstDelivery" || this.openingStep !== "pin") this.pushToast(key, tone);
+      },
+      onDiscovery: (kind) => {
+        sfx.discover();
+        if (this.engine.simT < 62) return;
+        this.discovery = kind;
+        this.renderModal();
+      },
+      onFirstDelivery: () => {
+        if (this.openingStep) this.setOpeningStep("pin");
+      },
+      onTargetPinned: () => {
+        if (this.openingStep === "pin") this.setOpeningStep(null);
+      },
       onLabCheck: () => {
         if (this.quizBag.length === 0) this.quizBag = QUIZ_BANK.map((_, i) => i).sort(() => Math.random() - 0.5);
         const idx = this.quizBag.pop();
@@ -4545,16 +3990,21 @@ class GameHost {
     const wrap = document.getElementById("viewGame");
     this.wrap = wrap;
 
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.compactEffects = window.matchMedia("(pointer: coarse), (max-width: 700px), (prefers-reduced-motion: reduce)");
     this.resize = () => {
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
-      this.canvas.width = Math.floor(w * this.dpr);
-      this.canvas.height = Math.floor(h * this.dpr);
-      this.canvas.style.width = w + "px";
-      this.canvas.style.height = h + "px";
-      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      if (!w || !h) return;
+      this.engine.lowDetail = this.compactEffects.matches;
+      const dpr = Math.min(this.engine.lowDetail ? 1 : 2, window.devicePixelRatio || 1);
+      if (this.renderWidth === w && this.renderHeight === h && this.dpr === dpr) return;
+      this.dpr = dpr;
+      this.renderWidth = w;
+      this.renderHeight = h;
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
       this.engine.resize(w, h);
+      this.needsDraw = true;
     };
     this.resize();
     this.ro = window.ResizeObserver ? new ResizeObserver(this.resize) : null;
@@ -4568,9 +4018,13 @@ class GameHost {
       this.raf = requestAnimationFrame(loop);
       const dt = (now - last) / 1000;
       last = now;
-      this.engine.update(dt);
-      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      this.engine.draw(this.ctx);
+      if (STATE.guideOpen || document.hidden) return;
+      if (!this.engine.paused || this.needsDraw) {
+        this.engine.update(dt);
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        this.engine.draw(this.ctx);
+        this.needsDraw = false;
+      }
     };
     this.raf = requestAnimationFrame(loop);
 
@@ -4586,21 +4040,25 @@ class GameHost {
     /* input */
     this.onKeyDown = (e) => {
       if (this.destroyed) return;
-      if (e.repeat) return;
+      if (e.repeat || e.target?.matches("input, textarea, select")) return;
       const k = e.key;
-      if (["1", "2", "3", "4"].includes(k) && !this.modalOpen() && !STATE.guideOpen) {
-        this.launch(["exosome", "ectosome", "blebbisome", "migrasome"][+k - 1]);
-      } else if (k === " " || k === "p" || k === "P") {
+      const pathway = /^Digit[1-4]$/.test(e.code) ? e.code.at(-1) : k;
+      if (["1", "2", "3", "4"].includes(pathway) && !this.modalOpen() && !STATE.guideOpen) {
+        this.launch(["exosome", "ectosome", "blebbisome", "migrasome"][+pathway - 1]);
+      } else if (k === " " || e.code === "KeyP") {
+        if (k === " " && document.activeElement?.matches("button, summary, input")) return;
+        if (STATE.guideOpen || (this.modalOpen() && !this.manualPause)) return;
         e.preventDefault();
-        if (!this.modalOpen() && !STATE.guideOpen && !this.over) {
-          this.manualPause = !this.manualPause;
-          this.renderModal();
-        }
-      } else if (k === "Escape") {
-        if (this.manualPause) { this.manualPause = false; this.renderModal(); }
+        this.manualPause = !this.manualPause;
+        this.renderModal();
+      } else if (k === "Escape" && this.manualPause && !STATE.guideOpen) {
+        this.manualPause = false;
+        this.renderModal();
       }
     };
     window.addEventListener("keydown", this.onKeyDown);
+    this.onVisibility = () => this.syncPause();
+    document.addEventListener("visibilitychange", this.onVisibility);
 
     this.onPointerDown = (ev) => {
       const rect = this.canvas.getBoundingClientRect();
@@ -4617,16 +4075,12 @@ class GameHost {
     /* boot */
     this.renderHudSkeleton();
     this.engine.start();
-    this.bannerT = setTimeout(() => this.showBanner(1), 120);
-    if (!lsGet("ev-tut-done")) this.tutT = setTimeout(() => { this.tutorial = 0; this.renderModal(); }, 800);
-
-    this.modalObserver = setInterval(() => {
-      /* keep engine pause in sync with modals / guide */
-      const mOpen = this.modalOpen();
-      this.engine.paused = mOpen || STATE.guideOpen;
-      if (mOpen && this.labCheck) this.labTick();
+    this.hud = this.engine.getHud();
+    this.updateHud();
+    this.syncPause();
+    this.labTimer = setInterval(() => {
+      if (this.labCheck && !STATE.guideOpen && !document.hidden) this.labTick();
     }, 120);
-    this.labTickIv = null;
   }
 
   fontStack() {
@@ -4636,13 +4090,37 @@ class GameHost {
   }
 
   modalOpen() {
-    return this.discovery !== null || this.labCheck !== null || this.shopOpen || this.manualPause || this.over !== null || this.tutorial !== null;
+    return this.discovery !== null || this.labCheck !== null || this.shopOpen || this.manualPause || this.over !== null;
+  }
+
+  syncPause() {
+    this.engine.paused = this.modalOpen() || STATE.guideOpen || document.hidden;
+    this.needsDraw = true;
+    this.labLastT = performance.now();
+  }
+
+  setOpeningStep(step) {
+    this.openingStep = step;
+    if (step === null) lsSet("ev-tut-done", "1");
+    this.renderOpening();
+  }
+
+  renderOpening() {
+    const hint = document.getElementById("openingHint");
+    const step = this.openingStep;
+    hint.hidden = step === null;
+    hint.querySelector("p").textContent = step === null ? "" : this.S.opening[step];
+    const close = hint.querySelector("button");
+    close.setAttribute("aria-label", this.S.common.skip);
+    close.onclick = () => this.setOpeningStep(null);
+    document.querySelector('.ev-pathbtn[data-kind="exosome"]').classList.toggle("first-dispatch", step === "send");
   }
 
   launch(kind) {
     const ok = this.engine.launch(kind);
     if (ok) {
       if (kind === "migrasome") sfx.select();
+      else if (this.openingStep === "send") this.setOpeningStep("flight");
       this.hud = this.engine.getHud();
       this.updateHud();
     }
@@ -4668,7 +4146,7 @@ class GameHost {
     }
     this.renderToasts();
     const id = this.toastId - 1;
-    setTimeout(() => this.removeToast(id), 3600);
+    setTimeout(() => { if (!this.destroyed) this.removeToast(id); }, 3600);
   }
   removeToast(id) {
     this.toasts = this.toasts.filter((t) => t.id !== id);
@@ -4710,7 +4188,7 @@ class GameHost {
       <div class="ev-glass tb-score">
         <div class="lbl">${S.hud.score}</div>
         <div class="val tnum" id="hudScore">0</div>
-        <div class="tb-comborow" id="comboRow"></div>
+        <div class="tb-comborow" id="comboRow"><div class="tb-combo" hidden><span class="ev-combo-chip"></span><span class="bar"><i></i></span></div></div>
       </div>
       <div class="ev-glass tb-phase">
         <div class="lbl">${S.hud.phase}</div>
@@ -4724,11 +4202,11 @@ class GameHost {
         </div>
         <div class="ev-glass tb-rp">${icon("flask", 14)}<span class="val tnum" id="hudRp">0</span></div>
         <div class="ev-glass tb-ctl">
-          <button class="ev-iconbtn" id="gLang" title="${S.common.language}">${icon("lang")}</button>
-          <button class="ev-iconbtn" id="gSfx">${STATE.soundOn ? icon("vol") : icon("volx")}</button>
-          <button class="ev-iconbtn m-ctl-music" id="gMusic">${icon("music", 16)}</button>
-          <button class="ev-iconbtn" id="gGuide">${icon("book")}</button>
-          <button class="ev-iconbtn" id="gPause">${icon("pause")}</button>
+          <button class="ev-iconbtn" id="gLang" aria-label="${S.common.language}">${icon("lang")}</button>
+          <button class="ev-iconbtn" id="gSfx" aria-label="${S.common.sound}">${STATE.soundOn ? icon("vol") : icon("volx")}</button>
+          <button class="ev-iconbtn m-ctl-music" id="gMusic" aria-label="${S.common.music}">${icon("music", 16)}</button>
+          <button class="ev-iconbtn" id="gGuide" aria-label="${S.menu.courseCta}">${icon("book")}</button>
+          <button class="ev-iconbtn" id="gPause" aria-label="${S.common.pause}">${icon("pause")}</button>
         </div>
       </div>`;
     document.getElementById("bottombar").innerHTML = `
@@ -4742,7 +4220,9 @@ class GameHost {
             </div>
           </div>
           <div class="bb-sep"></div>
-          <div class="bb-cargo" id="hudCargo"></div>
+          <div class="bb-cargo" id="hudCargo">${DEMANDS.map((d) => `
+            <div class="cg" title="${d.name[STATE.lang]}">${demandGlyph(d.kind, 15, d.color)}<span class="dots" data-cargo="${d.kind}" style="color:${d.color}"></span></div>
+          `).join("")}</div>
         </div>
         <div class="bb-paths" id="hudPaths">
           ${PATHWAYS.map((pw) => `
@@ -4768,6 +4248,8 @@ class GameHost {
     document.getElementById("gMusic").addEventListener("click", () => { sfx.unlock(); toggleMusic(); });
     document.getElementById("gGuide").addEventListener("click", () => { sfx.unlock(); sfx.click(); STATE.guideReturn = "game"; openGuide(); });
     document.getElementById("gPause").addEventListener("click", () => { sfx.click(); this.manualPause = true; this.renderModal(); });
+    this.cargoBars = [...document.querySelectorAll("[data-cargo]")];
+    this.renderOpening();
   }
 
   updateHud() {
@@ -4777,9 +4259,11 @@ class GameHost {
     document.getElementById("hudScore").textContent = faNum(hud.score, lang);
     /* combo row */
     const cr = document.getElementById("comboRow");
-    if (hud.combo >= 2) {
-      cr.innerHTML = `<div class="tb-combo"><span class="ev-combo-chip" style="color:${hud.combo >= 5 ? "#9BE1FF" : "#C7D6FF"}">${STR[lang].hud.combo} ×${faNum(hud.combo, lang)}</span><span class="bar"><i style="width:${hud.comboFrac * 100}%"></i></span></div>`;
-    } else cr.innerHTML = "";
+    const combo = cr.firstElementChild;
+    combo.hidden = hud.combo < 2;
+    combo.firstElementChild.textContent = `${STR[lang].hud.combo} ×${faNum(hud.combo, lang)}`;
+    combo.firstElementChild.style.color = hud.combo >= 5 ? "#9BE1FF" : "#C7D6FF";
+    combo.querySelector("i").style.width = `${hud.comboFrac * 100}%`;
     /* phase */
     const names = STR[lang].phases.names;
     const pname = hud.phase <= names.length ? names[hud.phase - 1] : `${names[names.length - 1]} +${faNum(hud.phase - names.length, lang)}`;
@@ -4799,12 +4283,22 @@ class GameHost {
     document.getElementById("hudAtpTxt").textContent = `${faNum(hud.atp, lang)}/${faNum(hud.atpMax, lang)}`;
     document.getElementById("hudAtpBar").style.width = `${(hud.atp / hud.atpMax) * 100}%`;
     /* cargo */
-    document.getElementById("hudCargo").innerHTML = DEMANDS.map((d) => {
-      const stock = hud.cargo[d.kind];
-      const dots = Array.from({ length: hud.cargoMax }, (_, i) =>
-        `<span class="dot" style="background:${d.color};opacity:${i < stock ? 0.95 : 0.18}"></span>`).join("");
-      return `<div class="cg" title="${d.name[lang]}">${demandGlyph(d.kind, 15, d.color)}<span class="dots">${dots}</span></div>`;
-    }).join("");
+    for (const bar of this.cargoBars) {
+      if (bar.childElementCount !== hud.cargoMax) {
+        bar.replaceChildren(...Array.from({ length: hud.cargoMax }, () => {
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          return dot;
+        }));
+      }
+      const stock = hud.cargo[bar.dataset.cargo];
+      if (bar.dataset.stock !== String(stock) || bar.dataset.max !== String(hud.cargoMax)) {
+        Array.from(bar.children).forEach((dot, i) => dot.classList.toggle("filled", i < stock));
+        bar.dataset.stock = String(stock);
+        bar.dataset.max = String(hud.cargoMax);
+      }
+    }
+    if (this.openingStep && (hud.phase > 1 || this.engine.simT >= 60 || this.engine.dying)) this.setOpeningStep(null);
     /* path buttons */
     document.querySelectorAll("#hudPaths .ev-pathbtn").forEach((btn) => {
       const kind = btn.dataset.kind;
@@ -4827,41 +4321,13 @@ class GameHost {
   /* ---------- modals ---------- */
   renderModal() {
     const layer = document.getElementById("modalLayer");
-    if (this.tutorial !== null) { layer.innerHTML = this.tutorialHtml(); this.wireTutorial(); return; }
+    this.syncPause();
     if (this.discovery !== null) { layer.innerHTML = this.discoveryHtml(); this.wireDiscovery(); return; }
     if (this.labCheck !== null) { layer.innerHTML = this.labHtml(); this.wireLab(); return; }
     if (this.shopOpen) { layer.innerHTML = this.shopHtml(); this.wireShop(); return; }
     if (this.manualPause && !this.over) { layer.innerHTML = this.pauseHtml(); this.wirePause(); return; }
     if (this.over !== null) { layer.innerHTML = this.summaryHtml(); this.wireSummary(); return; }
     layer.innerHTML = "";
-  }
-
-  tutorialHtml() {
-    const S = STR[STATE.lang];
-    const steps = S.tutorial;
-    const step = this.tutorial;
-    const last = step >= steps.length - 1;
-    return `<div class="ev-modal-overlay"><div class="ev-modal modal-pad" style="max-width:28rem;text-align:center">
-      <div class="tut-dots">${steps.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>
-      <h3 class="m-title">${steps[step].title}</h3>
-      <p class="tut-body">${steps[step].body}</p>
-      <div class="tut-acts">
-        <button class="ev-btn-ghost" id="tutSkip">${S.common.skip}</button>
-        <button class="ev-btn-primary" id="tutNext">${last ? icon("play", 15) + S.common.start : S.common.next}</button>
-      </div>
-    </div></div>`;
-  }
-  wireTutorial() {
-    document.getElementById("tutSkip").addEventListener("click", () => {
-      sfx.click(); this.tutorial = null; lsSet("ev-tut-done", "1"); this.renderModal();
-    });
-    document.getElementById("tutNext").addEventListener("click", () => {
-      sfx.click();
-      const steps = STR[STATE.lang].tutorial;
-      if (this.tutorial >= steps.length - 1) { this.tutorial = null; lsSet("ev-tut-done", "1"); }
-      else this.tutorial++;
-      this.renderModal();
-    });
   }
 
   discoveryHtml() {
@@ -5151,9 +4617,9 @@ class GameHost {
     this.destroyed = true;
     cancelAnimationFrame(this.raf);
     clearInterval(this.hudIv);
-    clearInterval(this.modalObserver);
+    clearInterval(this.labTimer);
     clearTimeout(this.bannerT);
-    clearTimeout(this.tutT);
+    document.removeEventListener("visibilitychange", this.onVisibility);
     window.removeEventListener("keydown", this.onKeyDown);
     window.removeEventListener("resize", this.resize);
     this.canvas.removeEventListener("pointerdown", this.onPointerDown);
@@ -5205,12 +4671,15 @@ function openGuide() {
   STATE.guideOpen = true;
   renderGuide();
   showView("guide");
+  if (GAME) GAME.syncPause();
   document.getElementById("viewGuide").scrollTop = 0;
 }
 function closeGuide() {
   STATE.guideOpen = false;
-  if (STATE.guideReturn === "game" && GAME) showView("game");
-  else { STATE.guideReturn = "menu"; showView("menu"); renderMenu(); }
+  if (STATE.guideReturn === "game" && GAME) {
+    showView("game");
+    GAME.syncPause();
+  } else { STATE.guideReturn = "menu"; showView("menu"); renderMenu(); }
 }
 
 let GUIDE_SPY = null;
@@ -5482,6 +4951,7 @@ function toggleLang() {
   if (GAME) {
     GAME.engine.setLang(STATE.lang);
     GAME.engine.setFont(GAME.fontStack());
+    GAME.S = STR[STATE.lang];
     GAME.renderHudSkeleton();
     GAME.hud = GAME.engine.getHud();
     GAME.updateHud();
@@ -5524,7 +4994,6 @@ function boot() {
   applyLang();
   sfx.muted = !STATE.soundOn;
   renderMenu();
-  startMenuAmbient();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       if (GAME) GAME.engine.setFont(GAME.fontStack());
