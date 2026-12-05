@@ -2891,9 +2891,8 @@ class EvEngine {
       ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
     }
     /* background */
-    ctx.fillStyle = "#111e1c";
+    ctx.fillStyle = "#182c27";
     ctx.fillRect(0, 0, this.W, this.H);
-    if (this.fieldLayer) ctx.drawImage(this.fieldLayer, 0, 0, this.W, this.H);
     const comboCol = this.combo >= 5 ? "#9BE1FF" : "#6eafa0";
 
     /* ECM fibers (parallax) */
@@ -3042,18 +3041,6 @@ class EvEngine {
       x.fill();
     }
     this.ecmCanvas = c;
-
-    const field = document.createElement("canvas");
-    field.width = 144;
-    field.height = 144;
-    const paint = field.getContext("2d");
-    const wash = paint.createRadialGradient(73, 90, 10, 73, 90, 98);
-    wash.addColorStop(0, "#223f38");
-    wash.addColorStop(0.6, "#172b27");
-    wash.addColorStop(1, "#101b1a");
-    paint.fillStyle = wash;
-    paint.fillRect(0, 0, field.width, field.height);
-    this.fieldLayer = field;
   }
 
   drawTarget(ctx, tg, t) {
@@ -3866,43 +3853,39 @@ function renderMenu() {
   const league = leagueRows(S);
   const menu = document.getElementById("menuContent");
   const leagueOpen = document.getElementById("menuLeague")?.open;
+  const focusedId = menu.contains(document.activeElement) ? document.activeElement.id : null;
   menu.innerHTML = `
     <header class="notebook-header">
-      <div class="notebook-brand">${icon("book", 16)}<span>${S.menu.brandPill}</span></div>
+      <h1 class="notebook-title">${S.meta.title}</h1>
       <div class="notebook-controls">
-        <button type="button" id="btnLangMenu" title="${S.common.language}">${icon("lang", 16)}<span>${S.common.language}</span></button>
+        <button type="button" id="btnLangMenu" title="${S.common.language}">${S.common.language}</button>
         <button type="button" id="btnSfxMenu" aria-label="${S.common.sound}" aria-pressed="${STATE.soundOn}">${STATE.soundOn ? icon("vol") : icon("volx")}</button>
         <button type="button" id="btnMusicMenu" aria-label="${S.common.music}" aria-pressed="${STATE.musicOn}">${icon("music", 16)}</button>
       </div>
     </header>
-    <section class="notebook-hero">
-      <div>
-        <h1 class="notebook-title">${S.meta.title}</h1>
-        <p class="notebook-lead">${S.menu.startHint}</p>
-        <div class="notebook-actions">
-          <button type="button" class="notebook-start" id="btnStart">${icon("play", 17)}${S.common.start}</button>
-          <button type="button" class="notebook-guide" id="btnGuideMenu">${S.menu.courseCta} <small>${courseProgressText()}</small></button>
-        </div>
+    <div class="notebook-entry">
+      <p class="notebook-lead">${S.menu.startHint}</p>
+      <div class="notebook-actions">
+        <button type="button" class="notebook-start" id="btnStart">${S.common.start}</button>
+        <button type="button" class="notebook-guide" id="btnGuideMenu">${S.menu.courseCta} <small>${courseProgressText()}</small></button>
       </div>
+    </div>
+    <div class="notebook-specimen">
       <figure class="notebook-figure">
         <canvas id="menuCanvas" width="720" height="504" aria-hidden="true"></canvas>
         <figcaption>${S.opening.plate}</figcaption>
       </figure>
-    </section>
-    <section class="notebook-appendix">
-      <div>
+      <section class="notebook-pathways">
         <h2>${S.guide.navPaths}</h2>
-        <ul class="notebook-key">${PATHWAYS.map((pathway, i) => `<li>${pathwayGlyph(pathway.kind, 29, PLATE_COLORS[i])}
-          <strong>${pathway.name[lang].split(" · ")[0]}</strong><small>${pathway.size[lang]}</small></li>`).join("")}</ul>
-      </div>
-      <div>
-        <details id="menuLeague"${leagueOpen ? " open" : ""}>
-          <summary>${S.menu.leagueTitle}</summary>
-          <table class="notebook-rank"><tbody>${league.rows}</tbody></table>
-        </details>
-        <p class="notebook-score">${league.foot}</p>
-      </div>
-    </section>
+        <ul class="notebook-key">${PATHWAYS.map((pathway, i) => `<li>${pathwayGlyph(pathway.kind, 26, PLATE_COLORS[i])}
+          <span><strong>${pathway.name[lang].split(" · ")[0]}</strong><small>${pathway.size[lang]}</small></span></li>`).join("")}</ul>
+      </section>
+    </div>
+    <details class="notebook-league" id="menuLeague"${leagueOpen ? " open" : ""}>
+      <summary>${S.menu.leagueTitle}</summary>
+      <p class="notebook-score">${league.foot}</p>
+      <table class="notebook-rank"><tbody>${league.rows}</tbody></table>
+    </details>
     <footer class="notebook-credit">${S.meta.credit}</footer>`;
   drawNotebookPlate(document.getElementById("menuCanvas"));
   document.getElementById("btnStart").onclick = () => {
@@ -3925,11 +3908,6 @@ function drawNotebookPlate(canvas) {
   ctx.fillStyle = "#dce4ca";
   ctx.fillRect(0, 0, w, h);
 
-  const mineral = ctx.createRadialGradient(232, 198, 22, 370, 255, 480);
-  mineral.addColorStop(0, "#edf0d9");
-  mineral.addColorStop(1, "#aaba96");
-  ctx.fillStyle = mineral;
-  ctx.fillRect(0, 0, w, h);
   for (let i = 0; i < 3900; i++) {
     const x = (i * 193.389 + i * i * 0.013) % w;
     const y = (i * 379.879 + i * i * 0.025) % h;
