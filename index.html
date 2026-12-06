@@ -3775,9 +3775,7 @@ const MENU_DELIVERY = {
   },
 };
 
-function drawOpeningDelivery(canvas) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+function drawOpeningDelivery(ctx) {
 
   function ellipse(x, y, a, b, fill, angle = 0) {
     ctx.beginPath();
@@ -3876,6 +3874,8 @@ function bindLanguageSelector(id) {
   };
 }
 
+let disposeMenuIllustration;
+
 function renderMenu() {
   const lang = STATE.lang;
   const S = STR[lang];
@@ -3887,6 +3887,7 @@ function renderMenu() {
   const scienceOpen = document.getElementById("menuScience")?.open;
   const focusedId = menu.contains(document.activeElement) ? document.activeElement.id : null;
   const toggleLabel = (label, active) => `${label}<span aria-hidden="true">${active ? S.common.on : S.common.off}</span>`;
+  disposeMenuIllustration?.();
   menu.innerHTML = `
     <div class="notebook-controls">
       ${languageSelector("btnLangMenu")}
@@ -3922,7 +3923,7 @@ function renderMenu() {
         </details>
       </div>
     </details>`;
-  drawOpeningDelivery(document.getElementById("openingDeliveryMap"));
+  disposeMenuIllustration = GameUI.bindIllustration(document.getElementById("openingDeliveryMap"), 960, 250, drawOpeningDelivery);
   document.getElementById("btnStart").onclick = (event) => {
     sfx.unlock(); sfx.click(); sfx.setMusic(STATE.musicOn && STATE.soundOn);
     startRun();
@@ -4060,19 +4061,23 @@ class GameHost {
       const h = wrap.clientHeight;
       if (!w || !h) return;
       this.engine.lowDetail = this.compactEffects.matches;
-      const dpr = Math.min(this.engine.lowDetail ? 1 : 2, window.devicePixelRatio || 1);
-      if (this.renderWidth === w && this.renderHeight === h && this.dpr === dpr) return;
-      this.dpr = dpr;
+      const resolution = GameUI.canvasResolution(w, h);
+      const sizeChanged = this.renderWidth !== w || this.renderHeight !== h;
+      if (!sizeChanged && this.dpr === resolution.ratio) return;
+      this.dpr = resolution.ratio;
       this.renderWidth = w;
       this.renderHeight = h;
-      this.canvas.width = Math.round(w * dpr);
-      this.canvas.height = Math.round(h * dpr);
-      this.engine.resize(w, h);
+      this.pixelScaleX = resolution.scaleX;
+      this.pixelScaleY = resolution.scaleY;
+      this.canvas.width = resolution.pixelsWide;
+      this.canvas.height = resolution.pixelsHigh;
+      if (sizeChanged) this.engine.resize(w, h);
       this.needsDraw = true;
     };
     this.resize();
     this.ro = window.ResizeObserver ? new ResizeObserver(this.resize) : null;
     if (this.ro) this.ro.observe(wrap);
+    this.stopPixelRatioWatch = GameUI.watchPixelRatio(this.resize);
     window.addEventListener("resize", this.resize);
 
     let last = performance.now();
@@ -4085,7 +4090,7 @@ class GameHost {
       if (STATE.guideOpen || document.hidden) return;
       if (!this.engine.paused || this.needsDraw) {
         this.engine.update(dt);
-        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        this.ctx.setTransform(this.pixelScaleX, 0, 0, this.pixelScaleY, 0, 0);
         this.engine.draw(this.ctx);
         this.needsDraw = false;
       }
@@ -4220,7 +4225,7 @@ class GameHost {
     const aiming = this.engine.aiming;
     const hint = aiming ? S.hud.aim : S.opening[this.openingStep] ?? "";
     const notice = this.notice;
-    const noticeText = notice ? S.toasts[notice.key] || notice.key : "";
+    const noticeText = notice ? this.noticeText(notice.key) : "";
     const phase = this.announcedPhase;
     const names = S.phases.names;
     const lang = STATE.lang;
@@ -4257,12 +4262,18 @@ class GameHost {
     this.syncPause();
   }
 
+  noticeText(key) {
+    return key === "fullscreenUnavailable" ?
+      GameUI.fullscreenLabels[STATE.lang].unavailable : (this.S.toasts[key] || key);
+  }
+
   renderHudSkeleton() {
     const S = STR[STATE.lang];
     const copy = CELL_FIELD[STATE.lang];
     const dossier = document.getElementById("cellDossier");
     const notesOpen = !dossier.hidden;
     const techOpen = document.getElementById("cellTech")?.open;
+    this.disposeFullscreen?.();
     document.getElementById("topbar").innerHTML = `
       <div class="cell-meters game-hud__stats">
         <div class="game-phase"><span>${S.hud.phase}</span> <bdi dir="ltr" id="hudPhase"></bdi></div>
@@ -4278,6 +4289,7 @@ class GameHost {
         <button type="button" class="game-action game-hud__quiet game-hud__report" id="gReport" aria-controls="cellDossier" aria-expanded="${notesOpen}">${copy.reportButton}</button>
         <button type="button" class="game-action game-hud__quiet" id="gField" aria-haspopup="dialog" aria-label="${copy.rules}" title="${copy.rules}"><span aria-hidden="true">${STATE.lang === "fa" ? "؟" : "?"}</span></button>
         <button type="button" class="game-action game-hud__quiet game-sound-toggle" id="gSfx" aria-label="${S.common.sound}" aria-pressed="${STATE.soundOn}">${icon(STATE.soundOn ? "vol" : "volx", 18)}</button>
+        <button type="button" class="game-action game-hud__quiet game-fullscreen" id="gFullscreen"></button>
         <button type="button" class="game-action game-hud__quiet" id="gPause" aria-label="${S.common.pause}">${icon("pause", 18)}</button>
       </div>`;
     dossier.setAttribute("aria-label", copy.report);
@@ -4338,6 +4350,10 @@ class GameHost {
     document.getElementById("gField").onclick = () => this.openFieldGuide();
     document.getElementById("gGuide").onclick = () => { sfx.click(); STATE.guideReturn = "game"; openGuide(); };
     document.getElementById("gSfx").onclick = () => toggleSound();
+    this.disposeFullscreen = GameUI.bindFullscreen(document.getElementById("gFullscreen"), {
+      onError: () => this.showNotice("fullscreenUnavailable", "warn"),
+      clickSound: () => sfx.click(),
+    });
     document.getElementById("gPause").onclick = () => { sfx.click(); this.manualPause = true; this.renderModal(); };
     this.cargoValues = [...document.querySelectorAll("#hudCargo [data-cargo]")];
     this.techLevels = [...document.querySelectorAll("#cellTech [data-upgrade]")];
@@ -4379,7 +4395,7 @@ class GameHost {
     }
     const last = document.getElementById("notesEvent");
     last.hidden = !this.lastEvent;
-    if (this.lastEvent) last.textContent = `${CELL_FIELD[lang].latest} · ${this.S.toasts[this.lastEvent] || this.lastEvent}`;
+    if (this.lastEvent) last.textContent = `${CELL_FIELD[lang].latest} · ${this.noticeText(this.lastEvent)}`;
     if (this.openingStep && (hud.phase > 1 || this.engine.simT >= 60 || this.engine.dying)) this.setOpeningStep(null);
     for (const { pathway, button, fill, badge } of this.pathButtons) {
       const migrating = pathway.kind === "migrasome";
@@ -4750,6 +4766,8 @@ class GameHost {
     clearTimeout(this.noticeTimer);
     document.removeEventListener("visibilitychange", this.onVisibility);
     window.removeEventListener("keydown", this.onKeyDown);
+    this.stopPixelRatioWatch();
+    this.disposeFullscreen?.();
     window.removeEventListener("resize", this.resize);
     this.canvas.removeEventListener("pointerdown", this.onPointerDown);
     this.canvas.removeEventListener("pointermove", this.onPointerMove);
