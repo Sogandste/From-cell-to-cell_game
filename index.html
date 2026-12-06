@@ -22,12 +22,13 @@
   --cyan:#6FD3FF; --cyan2:#9BE1FF;
   --r-lg:.75rem; --r-xl:1rem; --r-2xl:1.25rem; --r-modal:1.4rem;
   --fVaz:'Vazirmatn','Segoe UI',Tahoma,sans-serif;
+  --fLatin: "Plus Jakarta Sans", "Vazirmatn", "Segoe UI", sans-serif;
   --fGrot:'Space Grotesk','Vazirmatn','Segoe UI',Tahoma,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{color-scheme:dark;background:var(--bg);height:100%}
 html[lang="fa"] body{font-family:var(--fVaz)}
-html[lang="en"] body,html[lang="fr"] body{font-family:var(--fGrot)}
+html[lang="en"] body,html[lang="fr"] body{font-family:var(--fLatin)}
 body{height:100dvh;overflow:hidden;color:var(--ink);background:var(--bg);
   font-size:14px;line-height:1.75;-webkit-font-smoothing:antialiased;
   overscroll-behavior:none;user-select:none;-webkit-user-select:none}
@@ -116,10 +117,6 @@ svg{display:block}
 .ev-floaty:nth-child(3){animation-delay:1.4s}
 .ev-floaty:nth-child(4){animation-delay:2.1s}
 @keyframes evFloaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-.ev-phase-sweep{position:absolute;inset-inline:-30%;top:50%;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(155,225,255,.8),transparent);
-  box-shadow:0 0 22px 3px rgba(111,214,255,.35);animation:evSweep 2.2s ease-out forwards}
-@keyframes evSweep{0%{transform:scaleX(0);opacity:0}30%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
 .ev-apoptosis-ring{height:3.4rem;width:3.4rem;border-radius:999px;border:2px solid rgba(228,106,106,.6);
   box-shadow:0 0 34px rgba(228,106,106,.25),inset 0 0 18px rgba(228,106,106,.18);
   animation:evApopt 2.4s ease-in-out infinite;margin-inline:auto}
@@ -144,30 +141,6 @@ svg{display:block}
 .pb-cost{display:flex;align-items:center;justify-content:center;gap:4px;font-size:9px;font-weight:600;color:var(--ink2)}
 .pb-key{position:absolute;top:4px;inset-inline-end:6px;font-size:9px;font-weight:800;color:var(--ink3)}
 .pb-fill{position:absolute;inset-inline:0;bottom:0;transition:height .2s linear}
-
-/* toasts */
-#toastStack{position:absolute;inset-inline:0;top:80px;z-index:30;display:flex;flex-direction:column;
-  align-items:center;gap:6px;padding:0 16px;pointer-events:none}
-.toast{display:flex;max-width:24rem;align-items:center;gap:8px;border-radius:999px;
-  padding:6px 14px;font-size:12px;font-weight:600;backdrop-filter:blur(14px);
-  background:rgba(12,20,36,.72);animation:toastIn .3s cubic-bezier(.22,1,.36,1) both}
-.toast svg{width:14px;height:14px;flex-shrink:0}
-.toast.good{border:1px solid rgba(103,232,249,.3);color:#CFFAFE}
-.toast.warn{border:1px solid rgba(252,211,77,.3);color:#FEF3C7}
-.toast.info{border:1px solid rgba(148,163,184,.15);color:#E2E8F0}
-.toast.out{animation:toastOut .3s ease both}
-@keyframes toastIn{from{transform:translateY(-14px);opacity:0;scale:.96}to{transform:none;opacity:1;scale:1}}
-@keyframes toastOut{to{transform:translateY(-10px);opacity:0}}
-
-/* phase banner */
-#phaseBanner{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;pointer-events:none}
-#phaseBanner.on{display:flex}
-.pb-dim{position:absolute;inset:0;background:rgba(2,6,23,.45);backdrop-filter:blur(2px);animation:fadeIn .4s ease both}
-.pb-box{position:relative;text-align:center;animation:bannerIn .55s cubic-bezier(.34,1.56,.64,1) both}
-@keyframes bannerIn{from{transform:scale(.9) translateY(18px);opacity:0}to{transform:none;opacity:1}}
-.pb-box .k{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.35em;color:var(--ink3)}
-.pb-box .n{margin-top:4px;font-size:56px;font-weight:900;color:#fff}
-.pb-box .nm{margin-top:8px;font-size:18px;font-weight:800;color:#A5F3FC}
 
 /* ================= modals ================= */
 .modal-pad{padding:22px}
@@ -505,12 +478,16 @@ tr.you .lg-mini{border-color:rgba(155,225,255,.55);box-shadow:0 0 12px rgba(103,
 <!-- ============ GAME ============ -->
 <main class="view" id="viewGame">
   <header id="topbar" class="game-hud"></header>
-  <aside class="opening-note" id="openingHint" hidden><p aria-live="polite"></p><button class="game-action" type="button">×</button></aside>
+  <div class="game-messages" id="cellMessages">
+    <div class="game-messages__text" role="status" aria-atomic="true">
+      <p id="openingHint" hidden></p>
+      <p id="cellNotice" hidden></p>
+    </div>
+    <button class="game-action game-messages__dismiss" id="dismissOpeningHint" type="button" hidden>×</button>
+  </div>
   <div class="cell-workspace">
     <div class="cell-board" id="cellBoard">
       <canvas id="gameCanvas"></canvas>
-      <div id="toastStack" role="status"></div>
-      <div id="phaseBanner"></div>
     </div>
     <aside id="cellDossier" hidden></aside>
   </div>
@@ -1072,7 +1049,7 @@ const FR = {
     sound: "Effets",
     music: "Musique",
     language: "فارسی",
-    newRecord: "Nouveau record !",
+    newRecord: "Nouveau record !",
     lessonWord: "leçons",
     ofWord: "de",
   },
@@ -2046,6 +2023,8 @@ class EvEngine {
     this.bestCombo = 0;
     this.vitality = 100;
     this.atp = 60;
+    this.atpGained = 0;
+    this.nextAtpNote = 0;
     this.atpMax = 100;
     this.rp = 0;
     this.phase = 1;
@@ -2241,7 +2220,7 @@ class EvEngine {
       this.labOk++;
       this.score += bonus;
       this.rp += 1;
-      this.pushFloat(this.cell.x, this.cell.y - 70, "#9BE1FF", "rp", 1);
+      this.pushFloat(this.cell.x, this.cell.y - 70, "#9BE1FF", 1);
     } else if (this.upg.misev < 1) {
       this.vitality = Math.max(0, this.vitality - 4);
     }
@@ -2396,8 +2375,8 @@ class EvEngine {
     }
   }
 
-  pushFloat(x, y, color, kind, n, key, big) {
-    this.floats.push({ x, y, life: 0, maxLife: 1.1, color, kind, n, key, big: !!big });
+  pushFloat(x, y, color, value, big = false, unit = "") {
+    this.floats.push({ x, y, life: 0, maxLife: 1.1, color, value, big, unit });
     if (this.floats.length > 14) this.floats.shift();
   }
 
@@ -2437,14 +2416,14 @@ class EvEngine {
     if (this.delSinceRp >= 3) {
       this.delSinceRp = 0;
       this.rp++;
-      this.pushFloat(this.cell.x, this.cell.y - 70, "#B9F0D2", "rp", 1);
+      this.pushFloat(this.cell.x, this.cell.y - 70, "#B9F0D2", 1);
     }
     /* combo */
     this.combo++;
     this.comboT = 5.2;
     this.bestCombo = Math.max(this.bestCombo, this.combo);
     this.vitality = Math.min(100, this.vitality + 2);
-    this.pushFloat(t.x, t.y - t.r - 18, info.color, "score", pts, undefined, this.combo >= 5);
+    this.pushFloat(t.x, t.y - t.r - 18, info.color, pts, this.combo >= 5);
     this.burst(t.x, t.y, info.color, 12, 80);
     this.ripple(t.x, t.y, info.color, t.r + 46);
     this.emit("onSfx", "fuse");
@@ -2469,7 +2448,9 @@ class EvEngine {
     this.combo = 0;
     this.comboT = 0;
     const dmg = 12 + Math.min(8, this.phase);
+    const damage = Math.min(this.vitality, dmg);
     this.vitality = Math.max(0, this.vitality - dmg);
+    this.pushFloat(this.cell.x, this.cell.y - this.cell.r - 14, "#f5a997", -damage);
     this.shakeT = 0.45;
     this.shakeMag = 7;
     this.failFlash = 0.7;
@@ -2553,7 +2534,15 @@ class EvEngine {
     }
 
     /* resources */
+    const previousAtp = this.atp;
     this.atp = Math.min(this.atpMax, this.atp + this.atpRegen * sdt);
+    this.atpGained += this.atp - previousAtp;
+    if (this.atpGained >= 12 && this.simT >= this.nextAtpNote) {
+      const shown = Math.floor(this.atpGained);
+      this.atpGained -= shown;
+      this.nextAtpNote = this.simT + 2.4;
+      this.pushFloat(this.cell.x, this.cell.y - this.cell.r - 14, "#efd18d", shown, false, " ATP");
+    }
     this.cargoT += sdt;
     const cargoEvery = 7 / Math.pow(1.4, this.upg.ribo);
     if (this.cargoT >= cargoEvery) {
@@ -2684,7 +2673,7 @@ class EvEngine {
         } else {
           /* generic cargo: half score */
           this.score += 30;
-          this.pushFloat(tgt.x, tgt.y - tgt.r - 18, "#8B98B4", "score", 30);
+          this.pushFloat(tgt.x, tgt.y - tgt.r - 18, "#8B98B4", 30);
           this.ripple(tgt.x, tgt.y, "#8B98B4", 40);
         }
       }
@@ -2743,7 +2732,6 @@ class EvEngine {
           this.lost++;
           this.burst(best.x, best.y, "#B9C0CE", 16, 90);
           this.ripple(best.x, best.y, "#E46A6A", 60);
-          this.pushFloat(best.x, best.y - 20, "#E46A6A", "label", undefined, "engulfed");
           this.emit("onToast", "engulfed", "warn");
           this.emit("onSfx", "gulp");
         }
@@ -2772,7 +2760,6 @@ class EvEngine {
       for (const v of this.vesicles) {
         if (!v.tagged && _dist(o.x, o.y, v.x, v.y) < v.r + 12) {
           v.tagged = true;
-          this.pushFloat(v.x, v.y - v.r - 12, "#E46A6A", "label", undefined, "tagged");
           this.emit("onToast", "tagged", "warn");
           this.emit("onSfx", "tag");
           this.ripple(v.x, v.y, "#E46A6A", 40);
@@ -2840,7 +2827,6 @@ class EvEngine {
   /* ══════════ render ══════════ */
   draw(ctx) {
     const t = this.drawT;
-    const S = STR[this.lang];
     ctx.save();
     /* scene shake */
     if (this.shakeT > 0) {
@@ -2921,7 +2907,7 @@ class EvEngine {
     /* floating texts */
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    try { ctx.direction = this.lang === "fa" ? "rtl" : "ltr"; } catch (e) { /* older browsers */ }
+    ctx.direction = "ltr";
     for (const f of this.floats) {
       const p = f.life / f.maxLife;
       const y = f.y - p * 46;
@@ -2930,9 +2916,7 @@ class EvEngine {
       ctx.fillStyle = f.color;
       const size = f.big ? 22 : 16;
       ctx.font = `700 ${size}px ${this.fontFamily}`;
-      let txt = "";
-      if (f.kind === "score" || f.kind === "rp") txt = `+${faNum(f.n === undefined ? (f.kind === "rp" ? 1 : 0) : f.n, this.lang)}`;
-      else txt = (S.toasts && S.toasts[f.key]) || "";
+      const txt = `${f.value < 0 ? "−" : "+"}${faNum(Math.abs(f.value), this.lang)}${f.unit}`;
       ctx.shadowColor = "rgba(0,0,0,0.6)";
       ctx.shadowBlur = this.lowDetail ? 0 : 6;
       ctx.fillText(txt, f.x, y);
@@ -2953,9 +2937,6 @@ class EvEngine {
       ctx.beginPath();
       ctx.arc(this.pointer.x, this.pointer.y, 14 + Math.sin(t * 6) * 3, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = "rgba(127, 232, 196, 0.9)";
-      ctx.font = `600 13px ${this.fontFamily}`;
-      ctx.fillText(S.hud.aim, this.pointer.x, this.pointer.y - 26);
     }
 
     /* fail flash */
@@ -3540,63 +3521,18 @@ function applyLang() {
 }
 
 /* ═══════════ sound engine (WebAudio, no files) ═══════════ */
-class SoundFX {
+class CellSoundFX extends GameUI.SoundFX {
   constructor() {
-    this.ctx = null;
+    super(.64);
     this.musicNodes = null;
-    this.muted = false;
     this.musicOn = false;
   }
   unlock() {
-    try {
-      if (!this.ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        this.ctx = new AC();
-      }
-      if (this.ctx.state === "suspended") this.ctx.resume();
-      if (this.musicOn) this.startMusic();
-    } catch (e) { /* no sound */ }
-  }
-  tone(freq, dur, type = "sine", gain = 0.1, delay = 0, slideTo) {
-    if (this.muted || !this.ctx) return;
-    try {
-      const t0 = this.ctx.currentTime + delay;
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t0);
-      if (slideTo !== undefined) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(gain, t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      osc.connect(g).connect(this.ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + dur + 0.05);
-    } catch (e) { /* ignore */ }
-  }
-  noise(dur, gain = 0.06, delay = 0, freq = 800) {
-    if (this.muted || !this.ctx) return;
-    try {
-      const t0 = this.ctx.currentTime + delay;
-      const len = Math.floor(this.ctx.sampleRate * dur);
-      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-      const src = this.ctx.createBufferSource();
-      src.buffer = buf;
-      const f = this.ctx.createBiquadFilter();
-      f.type = "bandpass";
-      f.frequency.value = freq;
-      const g = this.ctx.createGain();
-      g.gain.setValueAtTime(gain, t0);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      src.connect(f).connect(g).connect(this.ctx.destination);
-      src.start(t0);
-    } catch (e) { /* ignore */ }
+    const context = super.unlock();
+    if (context && this.musicOn) this.startMusic();
+    return context;
   }
   click() { this.tone(660, 0.05, "sine", 0.035); }
-  select() { this.tone(880, 0.045, "sine", 0.03); }
   bud(kind) {
     const base = kind === "blebbisome" ? 90 : kind === "exosome" ? 240 : 170;
     this.tone(base, 0.16, "triangle", 0.05, 0, base * 1.6);
@@ -3631,6 +3567,7 @@ class SoundFX {
     this.tone(1100, 0.07, "square", 0.025, 0.07);
   }
   warn() { this.tone(96, 0.28, "sawtooth", 0.05); }
+  phaseStart() { [262, 392].forEach((f, index) => this.tone(f, .2, "sine", .055, index * .07)); }
   phase() {
     [392, 494, 587, 784].forEach((f, i) => this.tone(f, 0.2, "sine", 0.07, i * 0.11));
     this.noise(0.4, 0.015, 0, 500);
@@ -3679,7 +3616,7 @@ class SoundFX {
         o.start();
         return o;
       });
-      filter.connect(gain).connect(ctx.destination);
+      filter.connect(gain).connect(this.output);
       lfo.start();
       this.musicNodes = { osc: oscs, gain, lfo };
     } catch (e) { /* ignore */ }
@@ -3701,7 +3638,7 @@ class SoundFX {
     else this.stopMusic();
   }
 }
-const sfx = new SoundFX();
+const sfx = new CellSoundFX();
 
 /* ═══════════ SVG icons ═══════════ */
 function icon(name, size = 16) {
@@ -4014,7 +3951,7 @@ function startRun() {
 const CELL_FIELD = {
   fa: {
     rules: "راهنمای میدان", report: "گزارش میدان", reportButton: "گزارش", latest: "آخرین رخداد", targets: "سلول‌های منتظر",
-    queue: "صف ساخت", research: "امتیاز پژوهش",
+    queue: "صف ساخت", research: "امتیاز پژوهش", efficiency: "نرخ تحویل موفق", lost: "وزیکول‌های از دست‌رفته",
     resource: "ساخت وزیکول در بازی ATP مصرف می‌کند. ATP در سلول واقعی هم انرژی لازم برای بسیاری از فرایندها را تأمین می‌کند.",
     lesson: "به نیاز سلول مقصد و هزینهٔ ساخت توجه کن. مسیر ساخته‌شدن وزیکول به نام‌گذاری آن کمک می‌کند. اندازه به‌تنهایی منشأ را تعیین نمی‌کند.",
     saved: "بهترین امتیاز و درس‌های تکمیل‌شده در این مرورگر ذخیره می‌شوند.",
@@ -4022,7 +3959,7 @@ const CELL_FIELD = {
   },
   en: {
     rules: "Field guide", report: "Field report", reportButton: "Report", latest: "Latest event", targets: "Waiting cells",
-    queue: "Build queue", research: "Research points",
+    queue: "Build queue", research: "Research points", efficiency: "Delivery success rate", lost: "Vesicles lost",
     resource: "Building vesicles costs ATP here. In living cells, ATP supplies energy for many processes.",
     lesson: "Match the destination’s needs and account for the build cost. A vesicle’s formation route informs its name. Size alone cannot establish its origin.",
     saved: "Your best score and completed lessons are saved in this browser.",
@@ -4030,7 +3967,7 @@ const CELL_FIELD = {
   },
   fr: {
     rules: "Guide du terrain", report: "Rapport du terrain", reportButton: "Rapport", latest: "Dernier événement", targets: "Cellules en attente",
-    queue: "File de production", research: "Points de recherche",
+    queue: "File de production", research: "Points de recherche", efficiency: "Taux de réussite", lost: "Vésicules perdues",
     resource: "Produire des vésicules coûte de l’ATP dans le jeu. Dans la cellule, l’ATP fournit de l’énergie à de nombreux processus.",
     lesson: "Tiens compte du besoin de la cellule cible et du coût de production. La voie de formation éclaire le nom d’une vésicule. La taille seule n’établit pas son origine.",
     saved: "Le meilleur score et les leçons terminées sont sauvegardés dans ce navigateur.",
@@ -4042,8 +3979,8 @@ class GameHost {
   constructor() {
     this.S = STR[STATE.lang];
     this.quizBag = [];
-    this.toastId = 1;
-    this.toasts = [];
+    this.notice = null;
+    this.noticeTimer = 0;
     this.lastEvent = null;
     this.fieldPanel = null;
     this.hud = null;
@@ -4056,13 +3993,13 @@ class GameHost {
     this.over = null;
     this.isNewRecord = false;
     this.openingStep = lsGet("ev-tut-done") ? null : "send";
-    this.banner = { n: 1, show: false };
-    this.bannerT = 0;
+    this.announcedPhase = null;
+    this.phaseNoticeTimer = 0;
     this.destroyed = false;
 
     this.engine = new EvEngine({
       onToast: (key, tone) => {
-        if (key !== "firstDelivery" || this.openingStep !== "pin") this.pushToast(key, tone);
+        if (key !== "firstDelivery" || this.openingStep !== "pin") this.showNotice(key, tone);
       },
       onDiscovery: (kind) => {
         sfx.discover();
@@ -4203,6 +4140,7 @@ class GameHost {
     /* boot */
     this.renderHudSkeleton();
     this.engine.start();
+    sfx.phaseStart();
     this.hud = this.engine.getHud();
     this.updateHud();
     this.syncPause();
@@ -4214,7 +4152,7 @@ class GameHost {
   fontStack() {
     return STATE.lang === "fa"
       ? '"Vazirmatn","Segoe UI",Tahoma,sans-serif'
-      : '"Space Grotesk","Vazirmatn","Segoe UI",sans-serif';
+      : '"Plus Jakarta Sans","Vazirmatn","Segoe UI",sans-serif';
   }
 
   modalOpen() {
@@ -4234,42 +4172,33 @@ class GameHost {
   }
 
   renderOpening() {
-    const hint = document.getElementById("openingHint");
-    const step = this.openingStep;
-    const aiming = this.engine.aiming;
-    const message = aiming ? this.S.hud.aim : this.S.opening[step] ?? "";
-    hint.hidden = !message;
-    const status = hint.querySelector("p");
-    if (status.textContent !== message) status.textContent = message;
-    const close = hint.querySelector("button");
-    close.setAttribute("aria-label", aiming ? this.S.common.close : this.S.common.skip);
-    close.onclick = () => {
-      if (aiming) { this.engine.aiming = false; this.hud = this.engine.getHud(); this.updateHud(); }
-      else this.setOpeningStep(null);
-    };
-    document.querySelector('.ev-pathbtn[data-kind="exosome"]').classList.toggle("first-dispatch", step === "send");
+    this.renderMessages();
+    document.querySelector('.ev-pathbtn[data-kind="exosome"]').classList.toggle("first-dispatch", this.openingStep === "send");
   }
 
   launch(kind) {
     const ok = this.engine.launch(kind);
     if (ok) {
-      if (kind === "migrasome") sfx.select();
-      else if (this.openingStep === "send") this.setOpeningStep("flight");
+      if (this.notice?.key === "noAtp") {
+        clearTimeout(this.noticeTimer);
+        this.notice = null;
+        this.renderMessages();
+      }
+      if (kind !== "migrasome" && this.openingStep === "send") this.setOpeningStep("flight");
       this.hud = this.engine.getHud();
       this.updateHud();
     }
   }
 
-  showBanner(n) {
-    this.banner = { n, show: true };
-    this.renderBanner();
-    clearTimeout(this.bannerT);
-    this.bannerT = setTimeout(() => { this.banner.show = false; this.renderBanner(); }, 2300);
+  announcePhase(phase) {
+    this.announcedPhase = phase;
+    this.renderMessages();
+    clearTimeout(this.phaseNoticeTimer);
+    this.phaseNoticeTimer = setTimeout(() => { this.announcedPhase = null; this.renderMessages(); }, 2300);
   }
 
-  pushToast(key, tone) {
+  showNotice(key, tone) {
     this.lastEvent = key;
-    this.toasts.push({ id: this.toastId++, key, tone });
     if (tone === "good") {
       if (key === "combo5") sfx.comboFanfare(5);
       else if (key === "combo10") sfx.comboFanfare(10);
@@ -4279,41 +4208,40 @@ class GameHost {
     } else if (!["failed", "engulfed", "tagged"].includes(key)) {
       sfx.invalid();
     }
-    this.renderToasts();
-    const id = this.toastId - 1;
-    setTimeout(() => { if (!this.destroyed) this.removeToast(id); }, 3600);
-  }
-  removeToast(id) {
-    this.toasts = this.toasts.filter((t) => t.id !== id);
-    this.renderToasts();
-  }
-  renderToasts() {
-    const S = STR[STATE.lang];
-    const el = document.getElementById("toastStack");
-    el.innerHTML = this.toasts.slice(-4).map((t) => {
-      const tone = t.tone === "good" ? "good" : t.tone === "warn" ? "warn" : "info";
-      const ic = t.tone === "good" ? icon("sparkles", 14) : t.tone === "warn" ? icon("alert", 14) : icon("info", 14);
-      const txt = (S.toasts && S.toasts[t.key]) || t.key;
-      return `<div class="toast ${tone}" id="toast${t.id}">${ic}<span>${txt}</span></div>`;
-    }).join("");
+    if (this.notice?.tone === "warn" && tone !== "warn") return;
+    this.notice = { key, tone };
+    this.renderMessages();
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => { this.notice = null; this.renderMessages(); }, 3600);
   }
 
-  renderBanner() {
-    const S = STR[STATE.lang];
-    const el = document.getElementById("phaseBanner");
-    if (!this.banner.show) { el.classList.remove("on"); el.innerHTML = ""; return; }
+  renderMessages() {
+    const S = this.S;
+    const aiming = this.engine.aiming;
+    const hint = aiming ? S.hud.aim : S.opening[this.openingStep] ?? "";
+    const notice = this.notice;
+    const noticeText = notice ? S.toasts[notice.key] || notice.key : "";
+    const phase = this.announcedPhase;
     const names = S.phases.names;
-    const n = this.banner.n;
-    const name = n <= names.length ? names[n - 1] : `${names[names.length - 1]} +${faNum(n - names.length, STATE.lang)}`;
-    el.innerHTML = `
-      <div class="pb-dim"></div>
-      <div class="pb-box">
-        <div class="ev-phase-sweep"></div>
-        <div class="k">${S.phases.banner}</div>
-        <div class="n">${faNum(n, STATE.lang)}</div>
-        <div class="nm">${name}</div>
-      </div>`;
-    el.classList.add("on");
+    const lang = STATE.lang;
+    const phaseText = phase === null ? "" :
+      `${S.phases.banner} ${faNum(phase, lang)} · ${names[Math.min(phase, names.length) - 1]}`;
+    const warning = notice?.tone === "warn";
+    const event = warning ? noticeText : (aiming ? "" : phaseText || (!hint ? noticeText : ""));
+    const tutorial = document.getElementById("openingHint");
+    const status = document.getElementById("cellNotice");
+    const dismiss = document.getElementById("dismissOpeningHint");
+    tutorial.hidden = !hint || Boolean(event);
+    status.hidden = !event;
+    dismiss.hidden = tutorial.hidden;
+    if (tutorial.textContent !== hint) tutorial.textContent = hint;
+    if (status.textContent !== event) status.textContent = event;
+    document.getElementById("cellMessages").dataset.tone = warning ? "warn" : event ? "event" : "";
+    dismiss.setAttribute("aria-label", aiming ? S.common.close : S.common.skip);
+    dismiss.onclick = () => {
+      if (aiming) { this.engine.aiming = false; this.hud = this.engine.getHud(); this.updateHud(); }
+      else this.setOpeningStep(null);
+    };
   }
 
   /* ---------- HUD ---------- */
@@ -4337,18 +4265,19 @@ class GameHost {
     const techOpen = document.getElementById("cellTech")?.open;
     document.getElementById("topbar").innerHTML = `
       <div class="cell-meters game-hud__stats">
-        <div class="game-phase"><span>${S.hud.phase}</span> <bdi id="hudPhase"></bdi></div>
+        <div class="game-phase"><span>${S.hud.phase}</span> <bdi dir="ltr" id="hudPhase"></bdi></div>
         <div class="game-counter" data-stat="health">
           <svg class="game-hud__health-icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 13.5c-1.6-1.2-5.8-4.1-5.8-7.1a3 3 0 0 1 5.8-1 3 3 0 0 1 5.8 1c0 3-4.2 5.9-5.8 7.1Z" fill="none" stroke="currentColor" stroke-width="1.25"/>
           </svg>
-          <span class="game-hud__health-label">${S.hud.vitality}</span><bdi id="hudVital"></bdi>
+          <span class="game-hud__health-label">${S.hud.vitality}</span><bdi dir="ltr" id="hudVital"></bdi>
         </div>
-        <div class="game-counter"><span>${S.hud.score}</span> <bdi id="hudScore"></bdi></div>
+        <div class="game-counter"><span class="game-hud__compact-label">${S.hud.score}</span> <bdi dir="ltr" id="hudScore"></bdi></div>
       </div>
       <div class="cell-utilities game-hud__tools">
         <button type="button" class="game-action game-hud__quiet game-hud__report" id="gReport" aria-controls="cellDossier" aria-expanded="${notesOpen}">${copy.reportButton}</button>
         <button type="button" class="game-action game-hud__quiet" id="gField" aria-haspopup="dialog" aria-label="${copy.rules}" title="${copy.rules}"><span aria-hidden="true">${STATE.lang === "fa" ? "؟" : "?"}</span></button>
+        <button type="button" class="game-action game-hud__quiet game-sound-toggle" id="gSfx" aria-label="${S.common.sound}" aria-pressed="${STATE.soundOn}">${icon(STATE.soundOn ? "vol" : "volx", 18)}</button>
         <button type="button" class="game-action game-hud__quiet" id="gPause" aria-label="${S.common.pause}">${icon("pause", 18)}</button>
       </div>`;
     dossier.setAttribute("aria-label", copy.report);
@@ -4379,7 +4308,7 @@ class GameHost {
         </div>
         <div class="bb-paths" id="hudPaths">
           ${PATHWAYS.map((pathway) => `
-            <button type="button" class="game-action game-rail-action ev-pathbtn" data-kind="${pathway.kind}" aria-label="${pathway.name[STATE.lang]}">
+            <button type="button" class="game-action game-rail-action ev-pathbtn" data-kind="${pathway.kind}" aria-label="${pathway.name[STATE.lang]}" aria-description="ATP ${faNum(pathway.atpCost, STATE.lang)}">
               <span class="pb-key" aria-hidden="true">${pathway.hotkey}</span>
               <span class="pb-glyph" aria-hidden="true">${pathwayGlyph(pathway.kind, 20, pathway.color)}</span>
               <span class="pb-name">${pathway.name[STATE.lang].split(" · ")[0]}</span>
@@ -4390,7 +4319,17 @@ class GameHost {
         </div>
       </div>`;
     document.getElementById("hudPaths").querySelectorAll(".ev-pathbtn").forEach((btn) => {
-      btn.addEventListener("click", () => { if (!btn.disabled) this.launch(btn.dataset.kind); });
+      btn.addEventListener("click", () => {
+        if (this.engine.atp < getPathway(btn.dataset.kind).atpCost) {
+          GameUI.shakeCost(btn);
+          this.showNotice("noAtp", "warn");
+          return;
+        }
+        if (!btn.disabled) {
+          sfx.select();
+          this.launch(btn.dataset.kind);
+        }
+      });
     });
     document.getElementById("gReport").onclick = (event) => {
       dossier.hidden = !dossier.hidden;
@@ -4398,6 +4337,7 @@ class GameHost {
     };
     document.getElementById("gField").onclick = () => this.openFieldGuide();
     document.getElementById("gGuide").onclick = () => { sfx.click(); STATE.guideReturn = "game"; openGuide(); };
+    document.getElementById("gSfx").onclick = () => toggleSound();
     document.getElementById("gPause").onclick = () => { sfx.click(); this.manualPause = true; this.renderModal(); };
     this.cargoValues = [...document.querySelectorAll("#hudCargo [data-cargo]")];
     this.techLevels = [...document.querySelectorAll("#cellTech [data-upgrade]")];
@@ -4445,7 +4385,10 @@ class GameHost {
       const migrating = pathway.kind === "migrasome";
       const build = hud.building.find((item) => item.kind === pathway.kind);
       const cooling = migrating && hud.migrating;
-      button.disabled = hud.atp < pathway.atpCost || cooling || (!migrating && hud.building.length >= 2);
+      const unaffordable = hud.atp < pathway.atpCost;
+      button.disabled = cooling || (!migrating && hud.building.length >= 2);
+      button.setAttribute("aria-disabled", String(button.disabled || unaffordable));
+      button.toggleAttribute("data-unaffordable", unaffordable);
       button.toggleAttribute("data-cooldown", Boolean(build) || cooling);
       if (migrating) button.setAttribute("aria-pressed", String(hud.aiming));
       fill.style.width = `${(build?.frac ?? 0) * 100}%`;
@@ -4463,7 +4406,7 @@ class GameHost {
     const layer = document.getElementById("modalLayer");
     this.syncPause();
     const previous = layer.querySelector("dialog");
-    const focusedId = layer.contains(document.activeElement) ? document.activeElement.id : null;
+    const focused = layer.contains(document.activeElement) ? document.activeElement : null;
     if (previous?.open) previous.close();
     layer.replaceChildren();
     if (STATE.guideOpen) return;
@@ -4485,6 +4428,10 @@ class GameHost {
     if (heading) {
       heading.id = "cellModalTitle";
       dialog.setAttribute("aria-labelledby", heading.id);
+      if (this.shopOpen) {
+        heading.tabIndex = -1;
+        heading.autofocus = true;
+      }
     }
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
@@ -4496,7 +4443,13 @@ class GameHost {
     layer.append(dialog);
     wire.call(this);
     dialog.showModal();
-    if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
+    if (focused?.dataset.id && this.shopOpen) {
+      const previousUpgrade = [...dialog.querySelectorAll("button[data-id]:enabled")]
+        .find((button) => button.dataset.id === focused.dataset.id);
+      previousUpgrade?.focus();
+    } else if (focused?.id) {
+      document.getElementById(focused.id)?.focus({ preventScroll: true });
+    }
   }
 
   discoveryHtml() {
@@ -4504,7 +4457,7 @@ class GameHost {
     const lang = STATE.lang;
     const others = ["fa", "en", "fr"].filter((x) => x !== lang);
     const info = getPathway(this.discovery);
-    return `<div class="ev-modal-overlay"><div class="ev-modal" style="--gc:${info.color}14;border-color:${info.color}55;max-width:32rem">
+    return `<div class="ev-modal-overlay"><div class="ev-modal game-glass" style="--gc:${info.color}14;border-color:${info.color}55;max-width:32rem">
       <div class="disc-head">
         <div class="disc-glyph" style="border-color:${info.color}66;box-shadow:none">${pathwayGlyph(this.discovery, 40, info.color)}</div>
         <div>
@@ -4554,7 +4507,7 @@ class GameHost {
     this.labChoice = null;
     this.labTimedOut = false;
     this.labLeft = this.labCheck.seconds;
-    return `<div class="ev-modal-overlay"><div class="ev-modal modal-pad" style="max-width:32rem">
+    return `<div class="ev-modal-overlay"><div class="ev-modal game-glass modal-pad" style="max-width:32rem">
       <div class="lab-head">
         <div class="lab-id">
           <span class="lab-flask">${icon("flask", 16)}</span>
@@ -4639,11 +4592,16 @@ class GameHost {
     const S = STR[STATE.lang];
     const lang = STATE.lang;
     const maxT = { escrt: 3, mito: 3, cd47: 2, ribo: 3, misev: 2, lame: 2 };
-    return `<div class="ev-modal-overlay"><div class="ev-modal modal-pad">
+    const phase = this.engine.phase;
+    return `<div class="ev-modal-overlay"><div class="ev-modal game-glass modal-pad">
       <div class="shop-head">
-        <div><h3 class="m-title">${S.shop.title}</h3><div class="m-sub">${S.shop.subtitle}</div></div>
-        <div class="ev-glass shop-rp">${icon("flask", 14)}<span class="v tnum">${faNum(this.shopRp, lang)}</span><span class="k">${S.shop.rpLeft}</span></div>
+        <div><h3 class="m-title">${S.phases.cleared}</h3><div class="m-sub">${S.shop.title}</div></div>
       </div>
+      <dl class="game-records cell-phase-stats">
+        <div class="game-stat"><dt>${S.hud.phase}</dt><dd class="game-stat-value"><bdi dir="ltr">${faNum(phase, lang)}</bdi></dd></div>
+        <div class="game-stat"><dt>${S.shop.rpLeft}</dt><dd class="game-stat-value"><bdi dir="ltr">RP ${faNum(this.shopRp, lang)}</bdi></dd></div>
+      </dl>
+      <button class="game-action game-action--primary cell-shop-continue" id="shopClose">${S.shop.resume}</button>
       <div class="shop-grid">
         ${UPGRADES.map((u) => {
           const tier = this.shopTiers[u.id] ?? 0;
@@ -4661,13 +4619,12 @@ class GameHost {
               <div class="upg-act">
                 ${tier >= max
                   ? `<span class="upg-maxed">${S.shop.maxed} ✓</span>`
-                  : `<button class="ev-btn-buy" data-id="${u.id}" ${canBuy ? "" : "disabled"} style="border-color:${u.color}44;color:${canBuy ? u.color : "#64748B"}">${S.shop.buy} · ${faNum(cost, lang)} RP</button>`}
+                  : `<button class="ev-btn-buy" data-id="${u.id}" ${canBuy ? "" : "disabled"} style="border-color:${u.color}44;color:${canBuy ? u.color : "#64748B"}">${S.shop.buy} · <bdi dir="ltr">RP ${faNum(cost, lang)}</bdi></button>`}
               </div>
             </div>
           </div>`;
         }).join("")}
       </div>
-      <button class="ev-btn-primary" id="shopClose" style="width:100%;margin-top:20px;padding:12px;font-size:13px">${S.shop.resume}</button>
     </div></div>`;
   }
   wireShop() {
@@ -4685,7 +4642,8 @@ class GameHost {
     document.getElementById("shopClose").addEventListener("click", () => {
       sfx.click();
       this.engine.startNextPhase();
-      this.showBanner(this.engine.getHud().phase);
+      sfx.phaseStart();
+      this.announcePhase(this.engine.getHud().phase);
       this.shopOpen = false;
       this.hud = this.engine.getHud();
       this.updateHud();
@@ -4695,7 +4653,7 @@ class GameHost {
 
   pauseHtml() {
     const S = STR[STATE.lang];
-    return `<div class="ev-modal-overlay"><div class="ev-modal modal-pad pause-box">
+    return `<div class="ev-modal-overlay"><div class="ev-modal game-glass modal-pad pause-box">
       <h3 class="m-title" style="text-align:center">${S.hud.paused}</h3>
       <div class="pause-acts">
         <button class="game-action game-action--primary" id="pResume">${S.common.resume}</button>
@@ -4735,20 +4693,25 @@ class GameHost {
       [S.over.phaseReached, faNum(run.phase, lang)],
       [S.over.delivered, faNum(run.delivered, lang)],
       [S.over.failed, faNum(run.failed, lang)],
+      [CELL_FIELD[lang].lost, faNum(run.lost, lang)],
+      [CELL_FIELD[lang].efficiency, run.delivered + run.failed > 0 ?
+        `${faNum(Math.round(run.delivered / (run.delivered + run.failed) * 100), lang)}%` : "—"],
       [S.over.bestCombo, `×${faNum(run.bestCombo, lang)}`],
     ];
     if (run.labTotal > 0) {
       stats.push([S.over.labAcc, `${faNum(Math.round(run.labOk / run.labTotal * 100), lang)}%`]);
     }
-    return `<div class="ev-modal-overlay"><div class="ev-modal cell-debrief">
+    return `<div class="ev-modal-overlay"><div class="ev-modal game-glass cell-debrief">
       <header class="cell-debrief-head">
         <h3>${S.over.title}</h3>
         <p>${S.over.subtitle}</p>
         <p>${S.hud.score} <strong>${faNum(run.score, lang)}</strong> · ${rank.label}
           ${this.isNewRecord ? ` · ${S.common.newRecord}` : ""}</p>
       </header>
-      <dl class="cell-debrief-stats">${stats.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join("")}</dl>
-      <p class="cell-debrief-lesson">${CELL_FIELD[lang].lesson}</p>
+
+      <dl class="game-records">${stats.map(([label, value]) =>
+        `<div class="game-stat"><dt>${label}</dt><dd class="game-stat-value"><bdi dir="ltr">${value}</bdi></dd></div>`).join("")}</dl>
+      <p class="game-debrief-note cell-debrief-lesson">${CELL_FIELD[lang].lesson}</p>
       <details class="cell-debrief-paths">
         <summary>${S.over.byPathway}</summary>
         <dl class="cell-debrief-stats">${PATHWAYS.map((pathway) =>
@@ -4783,7 +4746,8 @@ class GameHost {
     cancelAnimationFrame(this.raf);
     clearInterval(this.hudIv);
     clearInterval(this.labTimer);
-    clearTimeout(this.bannerT);
+    clearTimeout(this.phaseNoticeTimer);
+    clearTimeout(this.noticeTimer);
     document.removeEventListener("visibilitychange", this.onVisibility);
     window.removeEventListener("keydown", this.onKeyDown);
     window.removeEventListener("resize", this.resize);
@@ -4791,8 +4755,6 @@ class GameHost {
     this.canvas.removeEventListener("pointermove", this.onPointerMove);
     if (this.ro) this.ro.disconnect();
     document.getElementById("modalLayer").innerHTML = "";
-    document.getElementById("toastStack").innerHTML = "";
-    document.getElementById("phaseBanner").classList.remove("on");
     document.getElementById("topbar").innerHTML = "";
     document.getElementById("cellDossier").hidden = true;
     document.getElementById("bottombar").innerHTML = "";
@@ -5123,8 +5085,6 @@ function setLanguage(language) {
     GAME.hud = GAME.engine.getHud();
     GAME.updateHud();
     GAME.renderModal();
-    GAME.renderToasts();
-    GAME.renderBanner();
   }
   if (STATE.guideOpen) renderGuide();
   if (STATE.screen === "menu" || (!GAME && !STATE.guideOpen)) renderMenu();
@@ -5135,7 +5095,7 @@ function toggleSound() {
   sfx.muted = !STATE.soundOn;
   lsSet("ev-sound", STATE.soundOn ? "1" : "0");
   if (!STATE.soundOn) sfx.setMusic(false);
-  else if (STATE.musicOn) sfx.setMusic(true);
+  else { sfx.unlock(); if (STATE.musicOn) sfx.setMusic(true); }
   sfx.click();
   refreshSoundIcons();
 }
@@ -5149,6 +5109,11 @@ function toggleMusic() {
 function refreshSoundIcons() {
   if (STATE.screen === "menu") renderMenu();
   if (GAME) {
+    const toggle = document.getElementById("gSfx");
+    if (toggle) {
+      toggle.setAttribute("aria-pressed", String(STATE.soundOn));
+      toggle.innerHTML = icon(STATE.soundOn ? "vol" : "volx", 18);
+    }
     if (GAME.manualPause && !GAME.over) GAME.renderModal();
   }
 }

@@ -1,4 +1,4 @@
-#viewMenu { color: #233932; color-scheme: light; background: radial-gradient(ellipse at 50% 40%, #dce5d2, transparent 58%), #eeede2; overflow: auto; animation: none; }
+#viewMenu { color: #233932; color-scheme: light; background: radial-gradient(ellipse at 50% 40%, #dce5d2, transparent 58%), #eeede2; overflow: auto; animation: game-screen-in 240ms var(--game-ease) both; }
 #viewMenu .menu-shell { max-width: 760px; min-height: 100%; margin-inline: auto; padding: clamp(12px, 3vw, 36px) clamp(20px, 5vw, 48px) 25px; }
 .notebook-controls { display: flex; justify-content: flex-end; }
 #viewMenu .game-language { background: #dae3d8; border-color: #3c634b29; color: #244336; box-shadow: 0 3px 10px #214a3314; }
@@ -50,10 +50,11 @@
 
 #viewGame.on {
   display: grid;
-  grid-template-rows: auto minmax(44px, auto) minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   background: #182c27;
   color: var(--game-ink);
-  animation: none;
+  animation: game-screen-in 240ms var(--game-ease) both;
 }
 #viewGame [hidden] { display: none; }
 #topbar, #bottombar {
@@ -82,16 +83,14 @@
 .cell-cargo { padding: .6rem .75rem; }
 .cell-cargo dl { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 5px 16px; }
 .cell-cargo dd { color: var(--game-resource); margin: 0; }
-.bb-paths { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.bb-paths { padding-block-start: 5px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 #viewGame .ev-pathbtn {
   min-height: 65px;
   padding: 4px 3px;
   gap: 1px;
   color: var(--game-ink);
   border-radius: var(--game-radius);
-  transition: none;
 }
-#viewGame .ev-pathbtn:hover { transform: none; filter: none; }
 
 .pb-name { color: var(--game-ink); font-size: .79rem; overflow-wrap: anywhere; }
 .pb-cost { color: var(--game-resource); font-size: .72rem; }
@@ -99,20 +98,6 @@
 .pb-glyph { height: 23px; }
 .pb-fill { inset: auto auto 0 0; height: 2px; max-width: 100%; background: var(--game-phase); }
 .ev-build-badge { color: var(--game-phase); font-size: .64rem; text-shadow: none; }
-#toastStack { top: 8px; padding-inline: 8px; z-index: 4; }
-#viewGame .toast { background: var(--game-raised); color: var(--game-ink); border: 1px solid var(--game-line); border-radius: var(--game-radius); backdrop-filter: none; animation: none; }
-.opening-note {
-  grid-row: 2;
-  min-height: 44px;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 4px;
-  padding-inline: 8px;
-  color: var(--game-muted);
-}
-.opening-note p { font-size: .88rem; line-height: 1.55; }
-.opening-note button { border-color: transparent; background: transparent; box-shadow: none; font-size: 1.15rem; }
 #modalLayer { position: absolute; inset: 0; pointer-events: none; }
 .cell-modal {
   position: fixed;
@@ -140,8 +125,7 @@
   animation: none;
   box-shadow: none;
 }
-#viewGame .pb-box, #viewGame .ev-glass, #viewGame .upg-card, #viewGame .sum-stats .stat { background: var(--game-panel); border-color: var(--game-line); box-shadow: none; backdrop-filter: none; }
-#viewGame .ev-phase-sweep { display: none; }
+#viewGame .ev-glass, #viewGame .upg-card, #viewGame .sum-stats .stat { background: var(--game-panel); border-color: var(--game-line); box-shadow: none; backdrop-filter: none; }
 #viewGame .ev-btn-primary { background: var(--game-action); color: var(--game-action-ink); box-shadow: none; border-radius: var(--game-radius); }
 #viewGame .ev-btn-ghost, #viewGame .ev-quiz-opt { border-color: var(--game-line); color: var(--game-ink); border-radius: var(--game-radius); }
 #viewGame .lab-timer .t, #viewGame .lab-flask { color: var(--game-resource); }
@@ -187,3 +171,25 @@
   .pb-name { font-size: .72rem; }
   .pb-glyph { height: 20px; }
 }
+
+#viewGame .ev-modal.game-glass {
+  border-radius: 20px;
+  background: var(--glass-dialog);
+  border-color: var(--glass-line);
+  backdrop-filter: blur(8px);
+}
+.cell-modal:open { animation: game-screen-in 210ms var(--game-ease) both; }
+.cell-debrief .game-records { margin-block: 10px; }
+.cell-debrief-actions button { overflow-wrap: anywhere; }
+#viewGame .ev-pathbtn .pb-name { max-width: 100%; }
+#viewGame .ev-pathbtn[aria-pressed="true"] { border-color: var(--game-focus); }
+@media (max-width: 700px) {
+  #viewGame .ev-modal.game-glass { border-radius: 20px 20px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #viewMenu, #viewGame.on, .cell-modal:open { animation: none; }
+}
+.cell-phase-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 0 12px; }
+.upg-name { min-width: 0; overflow-wrap: anywhere; }
+.shop-head h3[tabindex="-1"]:focus { outline: none; }
+.cell-shop-continue { width: 100%; margin-block: 0 12px; padding: 8px 12px; }
