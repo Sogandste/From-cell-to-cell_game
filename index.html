@@ -4634,7 +4634,7 @@ class GameHost {
     const lang = STATE.lang;
     const maxT = { escrt: 3, mito: 3, cd47: 2, ribo: 3, misev: 2, lame: 2 };
     const phase = this.engine.phase;
-    return `<div class="ev-modal-overlay"><div class="ev-modal game-glass modal-pad">
+    return `<div class="ev-modal-overlay"><div class="ev-modal game-glass modal-pad cell-phase-report">
       <div class="shop-head">
         <div><h3 class="m-title">${S.phases.cleared}</h3><div class="m-sub">${S.shop.title}</div></div>
       </div>
@@ -4643,7 +4643,7 @@ class GameHost {
         <div class="game-stat"><dt>${S.shop.rpLeft}</dt><dd class="game-stat-value"><bdi dir="ltr">RP ${faNum(this.shopRp, lang)}</bdi></dd></div>
       </dl>
       <button class="game-action game-action--primary cell-shop-continue" id="shopClose">${S.shop.resume}</button>
-      <div class="shop-grid">
+      <div class="shop-grid" role="region" aria-label="${S.shop.title}" tabindex="0">
         ${UPGRADES.map((u) => {
           const tier = this.shopTiers[u.id] ?? 0;
           const max = maxT[u.id];
