@@ -155,7 +155,6 @@
   .cell-workspace { grid-template-columns: minmax(0, 1fr); }
   .bb-inner { grid-template-columns: minmax(0, 1fr); }
   .cell-supplies { justify-content: space-between; }
-  .pb-key { display: none; }
   .pb-name { font-size: .75rem; }
   .cell-modal { inset: auto 0 0; width: 100%; max-width: 100%; max-height: min(87dvh, 660px); }
   #viewGame .ev-modal { border-radius: 20px 20px 0 0; }
