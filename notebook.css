@@ -7,9 +7,9 @@
 #viewMenu .bio-cta { --cta-lip: #183629; }
 .delivery-stage { display: grid; justify-items: center; margin-block-start: clamp(26px, 9vh, 85px); text-align: center; }
 .notebook-title { color: #203d34; font-size: clamp(2.5rem, 6vw, 4.4rem); font-weight: 850; line-height: 1.2; margin: 0; }
-.notebook-title:lang(fa) { font-family: Lalezar, Vazirmatn, sans-serif; font-weight: 400; }
+.notebook-title:lang(fa) { font-family: Vazirmatn, sans-serif; font-weight: 900; }
 :lang(en) .notebook-title, :lang(fr) .notebook-title { font-family: "Space Grotesk", sans-serif; font-weight: 700; letter-spacing: -.035em; }
-.delivery-map { display: block; width: min(100%, 545px); height: auto; margin-block: 22px 10px; filter: drop-shadow(0 8px 11px #1c412536); }
+.delivery-map { aspect-ratio: 960 / 250; display: block; width: min(100%, 545px); height: auto; margin-block: 22px 10px; filter: drop-shadow(0 8px 11px #1c412536); }
 .delivery-task { color: #304941; font-size: 1.1rem; line-height: 1.65; margin: 0 0 18px; }
 .notebook-start { display: block; min-width: min(100%, 218px); min-height: 52px; padding: 8px 18px; background: #235144; color: #fffaf0; font-size: 1rem; font-weight: 850; }
 .notebook-start:hover { background: #163d32; }
@@ -193,3 +193,5 @@
 .upg-name { min-width: 0; overflow-wrap: anywhere; }
 .shop-head h3[tabindex="-1"]:focus { outline: none; }
 .cell-shop-continue { width: 100%; margin-block: 0 12px; padding: 8px 12px; }
+
+#topbar { padding-block-start: max(4px, env(safe-area-inset-top)); }
