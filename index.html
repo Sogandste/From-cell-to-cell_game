@@ -500,6 +500,7 @@ tr.you .lg-mini{border-color:rgba(155,225,255,.55);box-shadow:0 0 12px rgba(103,
       <button class="game-action game-messages__dismiss" id="dismissOpeningHint" type="button" hidden>×</button>
     </div>
     <button class="game-action cell-lab-offer" id="cellLabOffer" type="button" aria-haspopup="dialog" hidden></button>
+    <button class="game-action cell-mission-locate" id="relayLocate" type="button" hidden aria-pressed="false"></button>
   </div>
   <div class="cell-workspace">
     <div class="cell-board" id="cellBoard">
@@ -2041,9 +2042,70 @@ function firstDispatchRecord(route, points = 0) {
   return Math.max(best, points);
 }
 
+const relayMissionCopy = {
+  fa: {
+    start: "آغاز مأموریت پیام‌رسانی", duration: "۴ فاز · حدود ۱۰ دقیقه", continuous: "بازی بی‌پایان",
+    stages: ["پیام‌ها را به سلول‌هایی برسان که نوار انتظارشان رو به پایان است.",
+      "ماکروفاژ اگزوزوم را از فاصلهٔ کمتری تشخیص می‌دهد. برای مسیرهای پرخطر از آن استفاده کن.",
+      "میدان بزرگ‌تر شد. برای پیدا کردن سلول‌های دور، نما را جابه‌جا کن.",
+      "مسیرها در خطرند. جای سلول مبدأ و حامل هر پیام را حساب کن."],
+    order: "سفارش‌های دو فاز آخر", rapid: ["ترمیم فوری", "سلول نزدیک زمان کمی دارد. هر سفارش کامل، ۸٪ سلامت برمی‌گرداند."],
+    relay: ["پیام‌رسانی دوربرد", "سلول دور دو محموله می‌خواهد. هر سفارش کامل ۱۲۰ امتیاز می‌دهد."],
+    findOrder: "سلول سفارش", orderDone: "سفارش تکمیل شد", orderMissed: "مهلت سفارش تمام شد",
+    orderCargo: "محمولهٔ این سفارش آماده نیست.", orderHealth: "سلامت بازیابی‌شده از سفارش", orderScore: "امتیاز سفارش",
+    ordersFilled: "سفارش‌های کامل", phase: "فازهای کامل", win: "شبکهٔ سلولی برقرار شد", loss: "شبکهٔ سلولی از کار افتاد",
+    retry: "مأموریت دوباره", record: "رکورد مأموریت", time: "زمان فعال",
+    lesson: "در بازی، زمان سفر و نوع محموله موفقیت پیام را تعیین می‌کنند. در بدن، وزیکول‌ها می‌توانند RNA و پروتئین را میان سلول‌ها جابه‌جا کنند.",
+  },
+  en: {
+    start: "Start the relay mission", duration: "4 phases · about 10 min", continuous: "Endless mode",
+    stages: ["Deliver to cells whose waiting rings are running out.",
+      "Macrophages spot exosomes at a shorter distance. Use them on exposed routes.",
+      "The field has expanded. Pan to find distant cells.",
+      "Routes are under pressure. Account for the source position and each carrier."],
+    order: "Orders for the last two phases", rapid: ["Emergency repair", "A nearby cell needs a fast delivery. Each completed order restores 8% vitality."],
+    relay: ["Long-range relay", "A distant cell needs two packets. Each completed order earns 120 points."],
+    findOrder: "Order cell", orderDone: "Order completed", orderMissed: "Order expired",
+    orderCargo: "Cargo for this order is unavailable.", orderHealth: "Vitality restored by orders", orderScore: "Order points",
+    ordersFilled: "Orders completed", phase: "Phases cleared", win: "Relay network restored", loss: "Relay network collapsed",
+    retry: "Replay mission", record: "Mission best", time: "Active time",
+    lesson: "In this game, travel time and cargo determine whether a message arrives. In living tissue, extracellular vesicles can carry RNA and proteins between cells.",
+  },
+  fr: {
+    start: "Lancer la mission relais", duration: "4 phases · environ 10 min", continuous: "Mode infini",
+    stages: ["Livre les cellules dont l’anneau d’attente se vide.",
+      "Le macrophage détecte les exosomes de plus près. Utilise-les sur les trajets exposés.",
+      "Le terrain s’élargit. Déplace la vue pour repérer les cellules éloignées.",
+      "Les trajets sont menacés. Tiens compte de la position de la cellule source et du véhicule choisi."],
+    order: "Commandes des deux dernières phases", rapid: ["Réparation urgente", "Une cellule proche attend. Chaque commande livrée restaure 8 % de vitalité."],
+    relay: ["Relais à longue portée", "Une cellule distante attend deux colis. Chaque commande livrée rapporte 120 points."],
+    findOrder: "Cellule cible", orderDone: "Commande livrée", orderMissed: "Délai dépassé",
+    orderCargo: "Le contenu de cette commande est indisponible.", orderHealth: "Vitalité restaurée par les commandes", orderScore: "Points des commandes",
+    ordersFilled: "Commandes livrées", phase: "Phases terminées", win: "Réseau cellulaire rétabli", loss: "Réseau cellulaire hors service",
+    retry: "Rejouer la mission", record: "Record de mission", time: "Temps actif",
+    lesson: "Dans le jeu, le trajet et le contenu déterminent la réussite d’un message. Dans un tissu vivant, les vésicules extracellulaires peuvent transporter de l’ARN et des protéines entre les cellules.",
+  },
+};
+
+const relayPhases = [
+  { seconds: 112, spacing: 9, limit: 3, demands: ["rna", "rna", "receptor", "rna", "growth"] },
+  { seconds: 119, spacing: 8, limit: 3, demands: ["receptor", "rna", "antigen", "growth"] },
+  { seconds: 125, spacing: 9, limit: 3, demands: ["rna", "antigen", "receptor", "growth"] },
+  { seconds: 132, spacing: 8, limit: 4, demands: ["growth", "rna", "receptor", "antigen"] },
+];
+
+function relayMissionRecord(score) {
+  const best = Number(lsGet("ev-relay-mission-best")) || 0;
+  if (score > best) lsSet("ev-relay-mission-best", String(score));
+  return Math.max(best, score ?? 0);
+}
+
 class EvEngine {
-  constructor(events) {
+  constructor(events, mission = false) {
     this.ev = events || {};
+    this.mission = mission ? { order: null, ordersFilled: 0, orderHealth: 0, orderScore: 0,
+      nextOrder: 18, nextTarget: 1, arrivals: 0, phasesCleared: 0 } : null;
+    this.won = false;
     this.W = 800;
     this.H = 600;
     this.lang = "fa";
@@ -2087,7 +2149,7 @@ class EvEngine {
     this.arenaExtent = 1;
     this.arenaSector = 0;
     this.invader = null;
-    this.phaseDur = 48;
+    this.phaseDur = this.mission ? relayPhases[0].seconds : 48;
     this.labT = 0;
     this.labEvery = 34;
 
@@ -2219,14 +2281,14 @@ class EvEngine {
 
   start() { this.started = true; }
   destroy() { /* nothing pending */ }
-  isRunning() { return this.started && !this.dead; }
+  isRunning() { return this.started && !this.dead && !this.won; }
 
   setLang(l) { this.lang = l; }
   setFont(f) { this.fontFamily = f; }
 
   /* ─── game API ─── */
   launch(kind) {
-    if (!this.started || this.paused || this.dead || this.dying) return false;
+    if (!this.started || this.paused || this.dead || this.dying || this.won) return false;
     const first = this.choosingFirstDestination();
     if (first && !this.pinned) { this.emit("onToast", "chooseRoute", "science"); return false; }
     if (kind === "migrasome") {
@@ -2242,6 +2304,10 @@ class EvEngine {
     if (this.atp < info.atpCost) { this.emit("onToast", "noAtp", "warn"); return false; }
     const tgt = this.chooseTarget();
     if (!tgt) { this.emit("onToast", "noTarget", "warn"); return false; }
+    if (tgt.order && this.cargo[tgt.demand] <= this.buildQueue.filter((job) => job.targetId === tgt.id).length) {
+      this.emit("onToast", "orderCargo", "warn");
+      return false;
+    }
     this.atp -= info.atpCost;
     const dur = (info.prodMs / 1000) * Math.pow(0.82, this.upg.escrt);
     this.buildQueue.push({ kind, t: 0, dur, targetId: tgt.id });
@@ -2326,10 +2392,32 @@ class EvEngine {
     if (this.vitality <= 0) this.beginDeath();
   }
 
+  chooseOrder(key) {
+    if (!this.mission || this.phase !== 2 || this.mission.order || this.boss?.state !== "satisfied" ||
+      !["rapid", "relay"].includes(key)) return false;
+    this.mission.order = key;
+    return true;
+  }
+
   startNextPhase() {
     this.phase++;
     this.phaseT = 0;
-    this.phaseDur = 75;
+    const brief = this.mission ? relayPhases[this.phase - 1] : null;
+    this.phaseDur = brief?.seconds ?? 75;
+    if (brief) {
+      this.mission.nextTarget = 1;
+      this.mission.nextOrder = 18;
+      this.mission.arrivals = 0;
+      this.atp = Math.max(this.atp, 60);
+      this.targets = [];
+      this.vesicles = [];
+      this.buildQueue = [];
+      this.trails = [];
+      this.migrating = null;
+      this.activeTrail = null;
+      this.pinned = null;
+      this.aiming = false;
+    }
     this.labT = 0;
     this.boss = null;
     this.phaseDeliveries = 0;
@@ -2339,8 +2427,10 @@ class EvEngine {
       this.arenaExtent = 1.8;
       this.resize(this.viewportWidth, this.viewportHeight);
       this.invader = { x: this.W * .72, y: this.H * .36, r: 28, cooldown: 0 };
-      this.spawnTarget();
-      this.spawnTarget();
+      if (!brief) {
+        this.spawnTarget();
+        this.spawnTarget();
+      }
     }
     if (this.phase === 4 && this.invader) {
       this.invader.r = 34;
@@ -2406,7 +2496,9 @@ class EvEngine {
   chooseTarget() {
     if (this.choosingFirstDestination()) return this.targets.find((target) => target.id === this.pinned);
     if (this.boss?.state === "active" && this.pinned === this.boss.id) return this.boss;
-    const act = this.targets.filter((t) => t.state === "active" && !t.isBoss);
+    const order = this.targets.find((target) => target.id === this.pinned && target.order && target.state === "active");
+    if (order) return order;
+    const act = this.targets.filter((t) => t.state === "active" && !t.isBoss && !t.order);
     if (act.length === 0) return null;
     const pin = this.pinned ? act.find((t) => t.id === this.pinned) : null;
     if (pin && this.cargo[pin.demand] > 0) return pin;
@@ -2422,11 +2514,12 @@ class EvEngine {
     return best;
   }
 
-  spawnTarget() {
-    if (this.targets.filter((t) => t.state !== "satisfied" && t.state !== "failed").length >= 6) return;
+  spawnTarget(brief, order) {
+    if (!order && this.targets.filter((t) => t.state !== "satisfied" && t.state !== "failed").length >= 6) return;
     const id = this.nextId++;
-    const demand = DEMAND_KINDS[Math.floor(Math.random() * DEMAND_KINDS.length)];
-    const big = this.phase >= 2 && Math.random() < 0.22;
+    const demand = order ? (order === "rapid" ? "growth" : "rna") : brief ?
+      brief.demands[this.mission.arrivals++ % brief.demands.length] : DEMAND_KINDS[Math.floor(Math.random() * DEMAND_KINDS.length)];
+    const big = order ? order === "relay" : this.phase >= 2 && Math.random() < (brief ? .11 : .22);
     const margin = Math.min(80, this.W * 0.22);
     const upperEdge = Math.min(150, this.H * 0.27);
     const fieldTop = Math.max(upperEdge, this.H * 0.18);
@@ -2434,7 +2527,14 @@ class EvEngine {
     let x = 0;
     let y = 0;
     for (let i = 0; i < 12; i++) {
-      if (this.arenaExtent > 1) {
+      if (order) {
+        const angle = -Math.PI * (.2 + .6 * i / 11);
+        const horizontal = this.viewportWidth * (order === "rapid" ? .22 : .54);
+        const vertical = this.viewportHeight * (order === "rapid" ? .23 : .54);
+        x = _clamp(this.cell.x + Math.cos(angle) * horizontal, margin, this.W - margin);
+        y = _clamp(this.cell.y + Math.sin(angle) * vertical, fieldTop, this.H * .72);
+        if (this.targets.every((target) => _dist(x, y, target.x, target.y) > 85)) break;
+      } else if (this.arenaExtent > 1) {
         const sector = this.arenaSector++ % 8;
         const angle = sector * Math.PI / 4 + (Math.random() - .5) * .3;
         x = this.W / 2 + Math.cos(angle) * this.W * (.29 + Math.random() * .11);
@@ -2446,12 +2546,14 @@ class EvEngine {
       const okDist = this.targets.every(
         (t) => (t.state === "incoming" || t.state === "active") ? _dist(x, y, t.x, t.y) > 120 : true,
       );
-      if (okDist && _dist(x, y, this.cell.x, this.cell.y) > 190) break;
+      if (!order && okDist && _dist(x, y, this.cell.x, this.cell.y) > 190) break;
     }
     const travelAllowance = this.arenaExtent > 1 ? _dist(this.cell.x, this.cell.y, x, y) / 220 : 0;
-    const patienceMs = (Math.max(11, 24 - (this.phase - 1) * 1.8) + travelAllowance) * (big ? 1.8 : 1) * 1000;
+    const seconds = order === "rapid" ? 11 : order === "relay" ? 24 :
+      (Math.max(11, 24 - (this.phase - 1) * 1.8) + travelAllowance + (brief ? 6 : 0)) * (big ? 1.8 : 1);
+    const patienceMs = seconds * 1000;
     const target = {
-      id, x, y,
+      id, x, y, order,
       r: big ? 36 : 30,
       demand,
       need: big ? 2 : 1,
@@ -2573,6 +2675,20 @@ class EvEngine {
     this.checkFlag("combo5", this.combo >= 5, "combo5", "good");
     this.checkFlag("combo10", this.combo >= 10, "combo10", "good");
     if (t.deliveredN >= t.need) {
+      if (t.order) {
+        this.mission.ordersFilled++;
+        if (t.order === "rapid") {
+          const restored = Math.min(8, 100 - this.vitality);
+          this.mission.orderHealth += restored;
+          this.vitality += restored;
+          this.pushFloat(t.x, t.y - t.r - 22, "#b9f0d2", restored, true, "%");
+        } else {
+          this.mission.orderScore += 120;
+          this.score += 120;
+          this.pushFloat(t.x, t.y - t.r - 25, "#efd18d", 120, true);
+        }
+        this.emit("onToast", "orderDone", "science");
+      }
       t.state = "satisfied";
       t.stateT = 0;
     }
@@ -2581,10 +2697,14 @@ class EvEngine {
   failTarget(t) {
     t.state = "failed";
     t.stateT = 0;
+    if (t.order) {
+      this.emit("onToast", "orderMissed", "science");
+      return;
+    }
     this.failed++;
     this.combo = 0;
     this.comboT = 0;
-    const dmg = 12 + Math.min(8, this.phase);
+    const dmg = this.mission ? 8 + this.phase : 12 + Math.min(8, this.phase);
     const damage = Math.min(this.vitality, dmg);
     this.vitality = Math.max(0, this.vitality - dmg);
     this.pushFloat(this.cell.x, this.cell.y - this.cell.r - 14, "#f5a997", -damage);
@@ -2645,7 +2765,7 @@ class EvEngine {
   update(dtRaw) {
     const dt = Math.min(0.05, Math.max(0, dtRaw));
     this.drawT += dt;
-    if (!this.started || this.paused || (this.choosingFirstDestination() && !this.dying)) return;
+    if (!this.started || this.paused || this.won || (this.choosingFirstDestination() && !this.dying)) return;
     const sdt = dt * this.timeScale;
     this.simT += sdt;
     this.timeScale = _lerp(this.timeScale, 1, Math.min(1, dt * 1.6));
@@ -2670,7 +2790,7 @@ class EvEngine {
       return;
     }
 
-    this.elapsed += Math.max(0, dtRaw);
+    this.elapsed += this.mission ? dt : Math.max(0, dtRaw);
     this.arcade.tick(dt, () => this.ev.dropPosition?.() ?? { x: this.W / 2, y: this.H * .36 });
 
     /* resources */
@@ -2733,9 +2853,21 @@ class EvEngine {
     }
 
     /* new targets keep arriving */
-    const wantTargets = Math.min(6, 3 + Math.floor(this.phase / 2));
-    const activeN = this.targets.filter((t) => t.state === "incoming" || t.state === "active").length;
-    if (activeN < wantTargets && Math.random() < sdt * 0.7) this.spawnTarget();
+    const activeN = this.targets.filter((t) => !t.order && (t.state === "incoming" || t.state === "active")).length;
+    if (this.mission) {
+      const brief = relayPhases[this.phase - 1];
+      if (!this.boss && this.phaseT < this.phaseDur - 8 && this.phaseT >= this.mission.nextTarget && activeN < brief.limit) {
+        this.spawnTarget(brief);
+        this.mission.nextTarget = this.phaseT + brief.spacing;
+      }
+      if (!this.boss && this.phaseT >= this.mission.nextOrder && this.phaseT < this.phaseDur - 25 && this.mission.order) {
+        this.spawnTarget(brief, this.mission.order);
+        this.mission.nextOrder = this.phaseT + 35;
+      }
+    } else {
+      const wantTargets = Math.min(6, 3 + Math.floor(this.phase / 2));
+      if (activeN < wantTargets && Math.random() < sdt * 0.7) this.spawnTarget();
+    }
 
     /* targets */
     for (const t of this.targets) {
@@ -2850,7 +2982,7 @@ class EvEngine {
 
     /* macrophages */
     for (const m of this.macros) {
-      if (this.arcade.freeze > 0) break;
+      if (this.arcade.freeze > 0 || (this.mission && this.boss)) break;
       if (m.gulpT > 0) {
         m.gulpT -= sdt;
         continue;
@@ -2860,7 +2992,8 @@ class EvEngine {
       let bestD = 1e9;
       const cdMul = Math.pow(0.7, this.upg.cd47);
       for (const v of this.vesicles) {
-        const detR = (v.tagged ? 300 : getPathway(v.kind).detectR) * cdMul;
+        if (this.mission && v.state === "fusing") continue;
+        const detR = (v.tagged ? 300 : getPathway(v.kind).detectR) * cdMul * (this.mission ? .75 : 1);
         const d = _dist(m.x, m.y, v.x, v.y);
         if (d < detR && d < bestD) { bestD = d; best = v; }
       }
@@ -2914,13 +3047,13 @@ class EvEngine {
       }
     }
 
-    if (!this.arcade.freeze) this.updateInvader(sdt);
+    if (!this.arcade.freeze && !(this.mission && this.boss)) this.updateInvader(sdt);
 
     /* timers */
     this.comboT -= sdt;
     if (this.comboT <= 0 && this.combo > 0) this.combo = 0;
     this.phaseT += sdt;
-    const reachedOpeningGoal = this.phase === 1 && this.phaseDeliveries >= 3;
+    const reachedOpeningGoal = !this.mission && this.phase === 1 && this.phaseDeliveries >= 3;
     if (this.phaseT >= this.phaseDur || reachedOpeningGoal) {
       this.phaseT = Math.min(this.phaseT, this.phaseDur);
       if (!this.boss) this.startPhaseBoss();
@@ -2986,6 +3119,13 @@ class EvEngine {
   }
 
   startPhaseBoss() {
+    if (this.mission) {
+      this.pinned = null;
+      for (const target of this.targets) {
+        target.state = "satisfied";
+        target.stateT = 0;
+      }
+    }
     const maxHp = 120 + Math.min(144, (this.phase - 1) * 12);
     const boss = {
       id: this.nextId++, x: this.W / 2, y: this.H * .33, r: 43, hp: maxHp, maxHp, isBoss: true,
@@ -3019,14 +3159,18 @@ class EvEngine {
     boss.state = "satisfied";
     boss.stateT = 0;
     if (this.pinned === boss.id) this.pinned = null;
+    const speedWindow = this.mission ? 32 : this.phaseDur;
     this.phaseSpeedBonus = this.deliveryCheckpoint === null ? 0 :
-      Math.max(0, Math.ceil(this.phaseDur - this.deliveryCheckpoint)) * 4;
+      Math.max(0, Math.ceil(speedWindow - this.deliveryCheckpoint)) * 4;
     this.speedTotal += this.phaseSpeedBonus;
     this.score += this.phaseSpeedBonus;
-    this.vitality = Math.min(100, this.vitality + 4 * this.arcade.buffs.sustain);
+    this.vitality = Math.min(100, this.vitality + 4 * this.arcade.buffs.sustain + (this.mission ? 12 : 0));
     this.heavyImpact(boss.x, boss.y, "#f1d59f");
     this.paused = true;
-    this.emit("onPhaseClear", this.phase);
+    if (this.mission && ++this.mission.phasesCleared === relayPhases.length) {
+      this.won = true;
+      this.emit("onMissionClear", this.summary());
+    } else this.emit("onPhaseClear", this.phase);
   }
 
   attackFromBoss(dt) {
@@ -3063,6 +3207,8 @@ class EvEngine {
   summary() {
     return {
       score: Math.round(this.score),
+      mission: this.mission ? { ...this.mission, won: this.won } : null,
+      vitality: Math.round(this.vitality),
       phase: this.phase,
       elapsed: this.elapsed,
       speedTotal: this.speedTotal,
@@ -3288,6 +3434,16 @@ class EvEngine {
   }
 
   drawTarget(ctx, tg, t) {
+    if (tg.order && (tg.state === "active" || tg.state === "incoming")) {
+      ctx.save();
+      ctx.strokeStyle = tg.order === "rapid" ? "#a4dbbd" : "#f0ca85";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.arc(tg.x, tg.y, tg.r + 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     const appear = tg.state === "incoming" ? _clamp(tg.stateT / 0.5, 0, 1) : 1;
     const leaving = tg.state === "satisfied" || tg.state === "failed";
     const leaveF = leaving ? _clamp(tg.stateT / 0.8, 0, 1) : 0;
@@ -4180,6 +4336,7 @@ function renderMenu() {
   const lang = STATE.lang;
   const S = STR[lang];
   const copy = MENU_DELIVERY[lang];
+  const mission = relayMissionCopy[lang];
   const menu = document.getElementById("menuContent");
   const optionsOpen = document.getElementById("menuOptions")?.open;
   const scienceOpen = document.getElementById("menuScience")?.open;
@@ -4194,11 +4351,13 @@ function renderMenu() {
       <h1 class="notebook-title">${S.meta.title}</h1>
       <canvas class="delivery-map" id="openingDeliveryMap" width="960" height="250" aria-hidden="true"></canvas>
       <p class="delivery-task">${copy.task}</p>
-      <button type="button" class="notebook-start bio-cta" id="btnStart">${S.common.start}</button>
+      <button type="button" class="notebook-start bio-cta" id="btnStart">${mission.start}</button>
+      <p class="notebook-duration">${mission.duration}</p>
     </div>
     <details class="notebook-options" id="menuOptions"${optionsOpen ? " open" : ""}>
       <summary>${copy.more}</summary>
       <div class="notebook-reference">
+        <button type="button" class="notebook-setting" id="btnEndless">${mission.continuous}</button>
         <button type="button" class="notebook-guide" id="btnGuideMenu">${S.menu.courseCta} <small>${courseProgressText()}</small></button>
         <button type="button" class="notebook-setting" id="menuLeague" aria-haspopup="dialog">${Microscope.labels(lang).researchers}</button>
         <button type="button" class="notebook-setting" id="btnSfxMenu" aria-pressed="${STATE.soundOn}">${toggleLabel(S.common.sound, STATE.soundOn)}</button>
@@ -4221,8 +4380,13 @@ function renderMenu() {
   disposeMenuIllustration = GameUI.bindIllustration(document.getElementById("openingDeliveryMap"), 960, 250, drawOpeningDelivery);
   document.getElementById("btnStart").onclick = (event) => {
     sfx.unlock(); sfx.click(); sfx.setMusic(STATE.musicOn && STATE.soundOn);
-    startRun();
+    startRun(true);
     if (event.detail === 0) document.querySelector('#hudPaths [data-kind="exosome"]')?.focus({ preventScroll: true });
+  };
+  document.getElementById("btnEndless").onclick = () => {
+    sfx.unlock();
+    sfx.click();
+    startRun(false);
   };
   document.getElementById("btnGuideMenu").onclick = () => {
     sfx.unlock(); sfx.click(); STATE.guideReturn = "menu"; openGuide();
@@ -4237,12 +4401,12 @@ function renderMenu() {
 /* ═══════════ GAME HOST ═══════════ */
 let GAME = null;
 
-function startRun() {
+function startRun(mission = false) {
   if (GAME) GAME.destroy();
   STATE.runId++;
   STATE.screen = "game";
   showView("game");
-  GAME = new GameHost();
+  GAME = new GameHost(mission);
 }
 
 const CELL_FIELD = {
@@ -4273,7 +4437,8 @@ const CELL_FIELD = {
 };
 
 class GameHost {
-  constructor() {
+  constructor(mission) {
+    this.mission = mission;
     this.S = STR[STATE.lang];
     this.quizBag = [];
     this.notice = null;
@@ -4312,7 +4477,7 @@ class GameHost {
       },
       onDiscovery: (kind) => {
         sfx.discover();
-        if (this.engine.phase === 1 || this.engine.simT < 62) return;
+        if (this.mission || this.engine.phase === 1 || this.engine.simT < 62) return;
         this.discovery = kind;
         this.renderModal();
       },
@@ -4336,7 +4501,7 @@ class GameHost {
         this.showNotice("arena", "science");
       },
       onPhaseClear: () => {
-        Microscope.saveScore("cell-research-best", this.engine.score);
+        if (!this.mission) Microscope.saveScore("cell-research-best", this.engine.score);
         this.shopTiers = this.engine.getUpgrades();
         this.shopRp = this.engine.getHud().rp;
         this.shopOpen = true;
@@ -4345,8 +4510,20 @@ class GameHost {
         this.renderModal();
         sfx.phase();
       },
+      onMissionClear: (result) => {
+        this.over = result;
+        this.over.best = relayMissionRecord(result.score);
+        sfx.phase();
+        this.renderModal();
+      },
       onGameOver: (s) => {
         this.over = s;
+        if (this.mission) {
+          this.over.best = relayMissionRecord();
+          sfx.villainLaugh();
+          this.renderModal();
+          return;
+        }
         Microscope.saveScore("cell-research-best", s.score);
         sfx.villainLaugh();
         this.isNewRecord = s.score > STATE.highScore;
@@ -4367,7 +4544,7 @@ class GameHost {
         else if (name === "tag") sfx.tag();
         else if (name === "gameover") sfx.gameOver();
       },
-    });
+    }, mission);
     this.engine.setLang(STATE.lang);
     this.engine.setFont(this.fontStack());
 
@@ -4533,7 +4710,7 @@ class GameHost {
 
   updateLabOffer() {
     const button = document.getElementById("cellLabOffer");
-    button.hidden = !this.labOffer || Boolean(this.engine.boss) || this.modalOpen() || this.engine.dying;
+    button.hidden = !this.labOffer || Boolean(this.engine.boss) || Boolean(this.activeOrder()) || this.modalOpen() || this.engine.dying;
     button.textContent = firstDispatchCopy[STATE.lang].labOffer;
     button.onclick = () => {
       if (!this.labOffer || this.modalOpen()) return;
@@ -4622,7 +4799,9 @@ class GameHost {
     const S = this.S;
     const aiming = this.engine.aiming;
     const opening = this.engine.phase === 1 && !this.engine.boss && !this.engine.choosingFirstDestination();
-    const hint = aiming ? S.hud.aim : opening ? firstDispatchCopy[STATE.lang].mission(faNum(this.engine.phaseDeliveries, STATE.lang)) : "";
+    const mission = this.mission ? relayMissionCopy[STATE.lang] : null;
+    const hint = aiming ? S.hud.aim : mission && !this.engine.boss && !this.engine.choosingFirstDestination() ?
+      mission.stages[this.engine.phase - 1] : opening ? firstDispatchCopy[STATE.lang].mission(faNum(this.engine.phaseDeliveries, STATE.lang)) : "";
     const notice = this.notice;
     const noticeText = notice ? this.noticeText(notice.key) : "";
     const phase = this.announcedPhase;
@@ -4670,6 +4849,7 @@ class GameHost {
   }
 
   noticeText(key) {
+    if (key === "orderDone" || key === "orderMissed" || key === "orderCargo") return relayMissionCopy[STATE.lang][key];
     const copy = Microscope.labels(STATE.lang);
     if (key === "chooseRoute" || key === "useVesicle") {
       const first = firstDispatchCopy[STATE.lang];
@@ -4778,6 +4958,17 @@ class GameHost {
     };
     document.getElementById("gField").onclick = () => this.openFieldGuide();
     document.getElementById("gGuide").onclick = () => { sfx.click(); STATE.guideReturn = "game"; openGuide(); };
+    this.orderButton = document.getElementById("relayLocate");
+    this.orderButton.textContent = this.mission ? relayMissionCopy[STATE.lang].findOrder : "";
+    this.orderButton.onclick = () => {
+      const cell = this.activeOrder();
+      if (!cell) return;
+      this.engine.pinned = cell.id;
+      this.orderButton.setAttribute("aria-pressed", "true");
+      this.camera.reveal({ x: cell.x - (this.engine.W - this.renderWidth) / 2,
+        y: cell.y - (this.engine.H - this.renderHeight) / 2 });
+      sfx.select();
+    };
     this.ultimateButton = document.getElementById("cellUltimate");
     this.ultimateButton.onclick = () => {
       if (this.engine.useUltimate()) {
@@ -4803,8 +4994,18 @@ class GameHost {
     this.renderOpening();
   }
 
+  activeOrder() {
+    if (this.engine.boss || this.engine.dying) return null;
+    return this.engine.targets.find((target) => target.order && target.state === "active");
+  }
+
   updateHud() {
     const hud = this.hud;
+    const order = this.activeOrder();
+    const orderVisibilityChanged = this.orderButton.hidden === Boolean(order);
+    this.orderButton.hidden = !order;
+    this.orderButton.setAttribute("aria-pressed", String(Boolean(order && this.engine.pinned === order.id)));
+    if (orderVisibilityChanged) this.updateLabOffer();
     if (!hud) return;
     const lang = STATE.lang;
     const num = (value) => faNum(value, lang);
@@ -4835,7 +5036,7 @@ class GameHost {
     const names = this.S.phases.names;
     const name = names[Math.min(hud.phase, names.length) - 1];
     const phase = document.getElementById("hudPhase");
-    phase.textContent = num(hud.phase);
+    phase.textContent = this.mission ? [num(hud.phase), num(relayPhases.length)].join("/") : num(hud.phase);
     phase.title = name;
     const vitality = document.getElementById("hudVital");
     vitality.textContent = `${num(hud.vitality)}%`;
@@ -4902,6 +5103,22 @@ class GameHost {
         <h3 class="m-title game-lab-heading">${Arcade.labels(STATE.lang).lab}</h3>
         ${Arcade.labCards(this.labChoices, STATE.lang)}</div></div>`;
       wire = this.wireArcadeLab;
+    }
+    else if (this.shopOpen && this.mission && this.engine.phase === 2 && !this.engine.mission.order) {
+      const copy = relayMissionCopy[STATE.lang];
+      content = `<div class="ev-modal-overlay"><div class="ev-modal game-glass modal-pad">
+        <h3 class="m-title">${copy.order}</h3>
+        <div class="cell-order-choices">${["rapid", "relay"].map((key) => `<button class="game-action" type="button"
+          data-order="${key}"><strong>${copy[key][0]}</strong><span>${copy[key][1]}</span></button>`).join("")}</div></div></div>`;
+      wire = () => {
+        layer.querySelectorAll("[data-order]").forEach((button) => {
+          button.onclick = () => {
+            if (!this.engine.chooseOrder(button.dataset.order)) return;
+            sfx.upgrade();
+            this.renderModal();
+          };
+        });
+      };
     }
     else if (this.shopOpen) { content = this.shopHtml(); wire = this.wireShop; }
     else if (this.manualPause && !this.over) { content = this.pauseHtml(); wire = this.wirePause; }
@@ -5097,7 +5314,7 @@ class GameHost {
     const phase = this.engine.phase;
     const arrival = phase === 1 ? this.engine.firstArrival : null;
     const first = firstDispatchCopy[lang];
-    const foldShop = phase === 1;
+    const foldShop = this.mission || phase === 1;
     return `<div class="ev-modal-overlay"><div class="ev-modal game-glass modal-pad cell-phase-report">
       <div class="shop-head">
         <div><h3 class="m-title">${S.phases.cleared}</h3>${foldShop ? "" : `<div class="m-sub">${S.shop.title}</div>`}</div>
@@ -5111,7 +5328,7 @@ class GameHost {
         <bdi dir="ltr">+${faNum(arrival.points, lang)}</bdi></p>` : ""}
       <div class="game-phase-actions">
         <button class="game-action game-action--primary cell-shop-continue" id="shopClose">${S.shop.resume}</button>
-        <button class="game-action" id="phaseLeague" aria-haspopup="dialog">${Microscope.labels(lang).researchers}</button>
+        ${this.mission ? "" : `<button class="game-action" id="phaseLeague" aria-haspopup="dialog">${Microscope.labels(lang).researchers}</button>`}
       </div>
       ${arrival ? `<button type="button" class="game-action cell-opening-replay" id="cellReplayOpening">${first.replay}</button>` : ""}
       ${foldShop ? `<details class="cell-opening-shop"${this.shopExpanded ? " open" : ""}><summary>${S.shop.title}</summary>` : ""}
@@ -5147,10 +5364,11 @@ class GameHost {
       const S = STR[STATE.lang];
       GameUI.confirmAction({
         title: firstDispatchCopy[STATE.lang].replay, message: CELL_FIELD[STATE.lang].restart,
-        closeLabel: S.common.close, actionLabel: S.common.restart, onConfirm: () => startRun(),
+        closeLabel: S.common.close, actionLabel: S.common.restart, onConfirm: () => startRun(this.mission),
       });
     };
-    document.getElementById("phaseLeague").onclick = () => {
+    const league = document.getElementById("phaseLeague");
+    if (league) league.onclick = () => {
       Microscope.saveScore("cell-research-best", this.engine.score);
       showCellResearchers();
     };
@@ -5202,7 +5420,7 @@ class GameHost {
       GameUI.confirmAction({
         title: this.S.common.restart, message: CELL_FIELD[STATE.lang].restart,
         closeLabel: this.S.common.close, actionLabel: this.S.common.restart,
-        onConfirm: () => { sfx.click(); startRun(); },
+        onConfirm: () => { sfx.click(); startRun(this.mission); },
       });
     });
     bindLanguageSelector("gLang");
@@ -5215,6 +5433,7 @@ class GameHost {
     const S = STR[STATE.lang];
     const lang = STATE.lang;
     const run = this.over;
+    if (run.mission) return this.missionSummary(run, lang);
     const rank = [...S.ranks].reverse().find((item) => run.score >= item.min) || S.ranks[0];
     const stats = [
       [S.over.phaseReached, faNum(run.phase, lang)],
@@ -5254,8 +5473,39 @@ class GameHost {
       </div>
     </div></div>`;
   }
+  missionSummary(run, lang) {
+    const copy = relayMissionCopy[lang];
+    const mission = run.mission;
+    const S = STR[lang];
+    const num = (value) => faNum(value, lang);
+    const stats = [
+      [copy.phase, `${num(mission.phasesCleared)}/${num(relayPhases.length)}`],
+      [copy.time, Microscope.time(run.elapsed)],
+      [S.hud.vitality, `${num(run.vitality)}%`],
+      [S.over.delivered, num(run.delivered)],
+      [S.over.failed, num(run.failed)],
+      [S.hud.score, num(run.score)],
+      [copy.record, run.best ? num(run.best) : "—"],
+    ];
+    if (mission.order) stats.push([copy.ordersFilled, num(mission.ordersFilled)], mission.order === "rapid" ?
+      [copy.orderHealth, `${num(mission.orderHealth)}%`] : [copy.orderScore, `+${num(mission.orderScore)}`]);
+    return `<div class="ev-modal-overlay"><div class="ev-modal game-glass cell-debrief">
+      <header class="cell-debrief-head"><h3>${mission.won ? copy.win : copy.loss}</h3>
+        ${mission.order ? `<p>${copy[mission.order][0]}</p>` : ""}</header>
+      ${mission.won ? "" : Microscope.defeatArt(lang)}
+      <dl class="game-records">${stats.map(([label, value]) => `<div class="game-stat"><dt>${label}</dt>
+        <dd class="game-stat-value"><bdi dir="ltr">${value}</bdi></dd></div>`).join("")}</dl>
+      <p class="game-debrief-note cell-debrief-lesson">${copy.lesson}</p>
+      <div class="cell-debrief-actions">
+        <button class="game-action game-action--primary" id="sumAgain">${copy.retry}</button>
+        <button class="game-action" id="sumGuide">${S.common.guide}</button>
+        <button class="game-action" id="sumMenu">${S.common.menu}</button>
+      </div>
+    </div></div>`;
+  }
+
   wireSummary() {
-    document.getElementById("sumAgain").addEventListener("click", () => { sfx.click(); startRun(); });
+    document.getElementById("sumAgain").addEventListener("click", () => { sfx.click(); startRun(this.mission); });
     document.getElementById("sumGuide").addEventListener("click", () => { sfx.click(); STATE.guideReturn = "game"; openGuide(); });
     document.getElementById("sumMenu").addEventListener("click", () => { sfx.click(); this.goMenu(); });
   }
@@ -5276,6 +5526,8 @@ class GameHost {
     const labOffer = document.getElementById("cellLabOffer");
     labOffer.hidden = true;
     labOffer.onclick = null;
+    this.orderButton.hidden = true;
+    this.orderButton.onclick = null;
     sfx.setAmbience();
     if (this.fieldPanel?.open) this.fieldPanel.close();
     document.querySelector("#modalLayer dialog[open]")?.close();
