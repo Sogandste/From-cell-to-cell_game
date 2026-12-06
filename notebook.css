@@ -103,7 +103,8 @@
   position: fixed;
   inset: 0;
   width: min(42rem, calc(100% - 32px));
-  max-height: calc(100% - 32px);
+  --cell-dialog-max-height: calc(100dvh - 32px);
+  max-height: var(--cell-dialog-max-height);
   margin: auto;
   border: 0;
   border-radius: var(--game-radius);
@@ -156,7 +157,7 @@
   .bb-inner { grid-template-columns: minmax(0, 1fr); }
   .cell-supplies { justify-content: space-between; }
   .pb-name { font-size: .75rem; }
-  .cell-modal { inset: auto 0 0; width: 100%; max-width: 100%; max-height: min(87dvh, 660px); }
+  .cell-modal { inset: auto 0 0; width: 100%; max-width: 100%; --cell-dialog-max-height: min(87dvh, 660px); }
   #viewGame .ev-modal { border-radius: 20px 20px 0 0; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
@@ -192,5 +193,25 @@
 .upg-name { min-width: 0; overflow-wrap: anywhere; }
 .shop-head h3[tabindex="-1"]:focus { outline: none; }
 .cell-shop-continue { width: 100%; margin-block: 0 12px; padding: 8px 12px; }
+@media (min-height: 480px) {
+  #viewGame .cell-phase-report {
+    display: flex;
+    flex-direction: column;
+    max-block-size: var(--cell-dialog-max-height);
+  }
+  .cell-phase-report > :not(.shop-grid) { flex: none; }
+  .cell-phase-report .shop-grid {
+    min-block-size: 0;
+    margin-block-start: 0;
+    padding: 2px 4px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+.cell-phase-report .shop-grid:focus-visible {
+  outline: 2px solid var(--game-focus);
+  outline-offset: -2px;
+}
 
 #topbar { padding-block-start: max(4px, env(safe-area-inset-top)); }
