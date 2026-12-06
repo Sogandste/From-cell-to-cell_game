@@ -475,8 +475,10 @@ tr.you .lg-mini{border-color:rgba(155,225,255,.55);box-shadow:0 0 12px rgba(103,
 <link rel="stylesheet" href="game-system.css">
 <link rel="stylesheet" href="notebook.css">
 <link rel="stylesheet" href="microscope.css">
+<link rel="stylesheet" href="run-arcade.css">
 <script src="game-system.js"></script>
 <script src="microscope.js"></script>
+<script src="run-arcade.js"></script>
 </head>
 <body>
 
@@ -488,6 +490,7 @@ tr.you .lg-mini{border-color:rgba(155,225,255,.55);box-shadow:0 0 12px rgba(103,
 <main class="view" id="viewGame">
   <header id="topbar" class="game-hud"></header>
   <div class="game-messages" id="cellMessages">
+    <div class="game-boss-wrap" id="cellBoss" hidden></div>
     <div class="game-messages__body">
       <div class="game-messages__text" role="status" aria-atomic="true">
         <p id="openingHint" hidden></p>
@@ -2040,6 +2043,8 @@ class EvEngine {
     this.rp = 0;
     this.phase = 1;
     this.phaseT = 0;
+    this.arcade = new Arcade.RunArcade();
+    this.boss = null;
     this.elapsed = 0;
     this.phaseDeliveries = 0;
     this.deliveryCheckpoint = null;
@@ -2131,6 +2136,10 @@ class EvEngine {
         trail.y1 *= scaleY; trail.y2 *= scaleY;
         for (const bulb of trail.bulbs) { bulb.x *= scaleX; bulb.y *= scaleY; }
       }
+      if (this.arcade.drop) {
+        this.arcade.drop.x *= scaleX;
+        this.arcade.drop.y *= scaleY;
+      }
       if (this.invader) {
         this.invader.x *= scaleX;
         this.invader.y *= scaleY;
@@ -2199,6 +2208,8 @@ class EvEngine {
   }
 
   targetAt(x, y) {
+    const boss = this.boss;
+    if (boss?.state === "active" && _dist(x, y, boss.x, boss.y) < boss.r + 16) return boss;
     return this.targets.find((target) => target.state === "active" && _dist(x, y, target.x, target.y) < target.r + 16);
   }
 
@@ -2254,6 +2265,7 @@ class EvEngine {
       this.pushFloat(this.cell.x, this.cell.y - 70, "#9BE1FF", 1);
     } else if (this.upg.misev < 1) {
       this.vitality = Math.max(0, this.vitality - 4);
+      this.arcade.damage();
     }
     this.paused = false;
     this.labT = 0;
@@ -2263,6 +2275,7 @@ class EvEngine {
   startNextPhase() {
     this.phase++;
     this.phaseT = 0;
+    this.boss = null;
     this.phaseDeliveries = 0;
     this.deliveryCheckpoint = null;
     this.phaseSpeedBonus = 0;
@@ -2316,6 +2329,9 @@ class EvEngine {
       rp: this.rp,
       phase: this.phase,
       elapsed: Math.floor(this.elapsed),
+      arcadeCombo: this.arcade.chain,
+      charge: this.arcade.charge,
+      boss: this.boss?.state === "active" ? this.boss : null,
       phaseFrac: _clamp(this.phaseT / this.phaseDur, 0, 1),
       cargo: { ...this.cargo },
       cargoMax: this.cargoMax,
@@ -2332,7 +2348,8 @@ class EvEngine {
   emit(name, ...args) { if (typeof this.ev[name] === "function") this.ev[name](...args); }
 
   chooseTarget() {
-    const act = this.targets.filter((t) => t.state === "active");
+    if (this.boss?.state === "active" && this.pinned === this.boss.id) return this.boss;
+    const act = this.targets.filter((t) => t.state === "active" && !t.isBoss);
     if (act.length === 0) return null;
     const pin = this.pinned ? act.find((t) => t.id === this.pinned) : null;
     if (pin && this.cargo[pin.demand] > 0) return pin;
@@ -2458,12 +2475,15 @@ class EvEngine {
   }
 
   deliverTarget(t, kind, mult, isGift = false) {
+    if (t.isBoss) return;
     t.deliveredN++;
     const info = getPathway(kind);
     const urgency = t.patience;
     let pts = 60 * (0.4 + 0.6 * urgency) * (info.scoreMult * mult) * (1 + Math.max(0, this.combo - 1) * 0.22) * (1 + (this.phase - 1) * 0.12);
     if (isGift) pts *= 0.4;
     pts = Math.max(5, Math.round(pts));
+    const arcadeMultiplier = this.arcade.success();
+    pts *= arcadeMultiplier;
     this.score += pts;
     this.delivered++;
     if (++this.phaseDeliveries === 3) this.deliveryCheckpoint = this.phaseT;
@@ -2508,8 +2528,8 @@ class EvEngine {
     const damage = Math.min(this.vitality, dmg);
     this.vitality = Math.max(0, this.vitality - dmg);
     this.pushFloat(this.cell.x, this.cell.y - this.cell.r - 14, "#f5a997", -damage);
-    this.shakeT = 0.45;
-    this.shakeMag = 7;
+    this.arcade.damage();
+    this.heavyImpact(this.cell.x, this.cell.y, "#f5a997");
     this.failFlash = 0.7;
     this.emit("onToast", "failed", "warn");
     this.emit("onSfx", "fail");
@@ -2532,7 +2552,7 @@ class EvEngine {
     let tgt = this.targets.find((t) => t.id === b.targetId && t.state === "active");
     if (!tgt || (tgt.need <= tgt.deliveredN && this.cargo[tgt.demand] <= 0)) tgt = this.chooseTarget() || tgt;
     let cargo = "generic";
-    if (tgt && this.cargo[tgt.demand] > 0) {
+    if (tgt && !tgt.isBoss && this.cargo[tgt.demand] > 0) {
       this.cargo[tgt.demand]--;
       cargo = tgt.demand;
     }
@@ -2591,10 +2611,11 @@ class EvEngine {
     }
 
     this.elapsed += Math.max(0, dtRaw);
+    this.arcade.tick(dt, () => this.ev.dropPosition?.() ?? { x: this.W / 2, y: this.H * .36 });
 
     /* resources */
     const previousAtp = this.atp;
-    this.atp = Math.min(this.atpMax, this.atp + this.atpRegen * sdt);
+    if (this.atp < this.atpMax) this.atp = Math.min(this.atpMax, this.atp + this.atpRegen * sdt * (1 + .2 * this.arcade.buffs.regen));
     this.atpGained += this.atp - previousAtp;
     if (this.atpGained >= 12 && this.simT >= this.nextAtpNote) {
       const shown = Math.floor(this.atpGained);
@@ -2700,7 +2721,7 @@ class EvEngine {
       const d = Math.max(1, _dist(v.x, v.y, tx, ty));
       const wob = Math.sin(this.simT * 3 + v.seed) * 0.35;
       const ang = Math.atan2(ty - v.y, tx - v.x) + wob * 0.2;
-      const sp = v.speed * (v.kind === "blebbisome" ? 1 : 1.05);
+      const sp = v.speed * (v.kind === "blebbisome" ? 1 : 1.05) * (1 + .15 * this.arcade.buffs.reach);
       v.vx = _lerp(v.vx, Math.cos(ang) * sp, Math.min(1, sdt * 4));
       v.vy = _lerp(v.vy, Math.sin(ang) * sp, Math.min(1, sdt * 4));
       v.x += v.vx * sdt;
@@ -2711,6 +2732,11 @@ class EvEngine {
         v.state = "fusing";
         v.fuseT = 0;
         /* delivery */
+        if (tgt.isBoss) {
+          this.bossDelivery(tgt, v.kind);
+          if (this.paused) return;
+          continue;
+        }
         const matched = v.cargo === tgt.demand;
         if (matched) {
           this.deliverTarget(tgt, v.kind, 1);
@@ -2764,6 +2790,7 @@ class EvEngine {
 
     /* macrophages */
     for (const m of this.macros) {
+      if (this.arcade.freeze > 0) break;
       if (m.gulpT > 0) {
         m.gulpT -= sdt;
         continue;
@@ -2810,6 +2837,7 @@ class EvEngine {
 
     /* opsonins */
     for (const o of this.opsonins) {
+      if (this.arcade.freeze > 0) break;
       o.vx += (Math.random() - 0.5) * 24 * sdt;
       o.vy += (Math.random() - 0.5) * 24 * sdt;
       o.vx = _clamp(o.vx, -26, 26);
@@ -2826,7 +2854,7 @@ class EvEngine {
       }
     }
 
-    this.updateInvader(sdt);
+    if (!this.arcade.freeze) this.updateInvader(sdt);
 
     /* timers */
     this.comboT -= sdt;
@@ -2834,16 +2862,12 @@ class EvEngine {
     this.phaseT += sdt;
     if (this.phaseT >= this.phaseDur) {
       this.phaseT = this.phaseDur;
-      this.phaseSpeedBonus = this.deliveryCheckpoint === null ? 0 :
-        Math.max(0, Math.ceil(this.phaseDur - this.deliveryCheckpoint)) * 4;
-      this.speedTotal += this.phaseSpeedBonus;
-      this.score += this.phaseSpeedBonus;
-      this.paused = true;
-      this.emit("onPhaseClear", this.phase);
+      if (!this.boss) this.startPhaseBoss();
+      else if (!this.arcade.freeze) this.attackFromBoss(sdt);
     }
     this.labT += sdt;
     const labDelay = this.labTotal === 0 && this.phase === 1 ? 62 : this.labEvery;
-    if (!this.paused && this.labT >= labDelay) {
+    if (!this.paused && !this.boss && this.labT >= labDelay) {
       this.labT = 0;
       this.paused = true;
       this.checkFlag("lab", true, "lab", "info");
@@ -2872,6 +2896,94 @@ class EvEngine {
       d.x = (d.x + d.vx * sdt + this.W) % this.W;
       d.y = (d.y + d.vy * sdt + this.H) % this.H;
     }
+  }
+
+  heavyImpact(x, y, color) {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.shakeT = .12;
+      this.shakeMag = 4;
+    }
+    this.arcade.burst(x, y, color);
+  }
+
+  useUltimate() {
+    if (this.paused || this.dying || this.dead ||
+        !this.arcade.activate(this.cell.x, this.cell.y, Math.hypot(this.W, this.H))) return false;
+    this.vitality = Math.min(100, this.vitality + 12);
+    for (const target of this.targets) {
+      if (target.state !== "active" || target.isBoss) continue;
+      target.patience = Math.min(1, target.patience + .22);
+      this.ripple(target.x, target.y, "#b5e5db", target.r + 28);
+    }
+    this.heavyImpact(this.cell.x, this.cell.y, "#b5e5db");
+    this.emit("onSfx", "pulse");
+    return true;
+  }
+
+  collectDrop(point, hitRadius) {
+    return this.arcade.collect(point, hitRadius, ({ x, y }) => {
+      this.atp += 25;
+      this.pushFloat(x, y, "#ffe0a6", 25, true, " ATP");
+      this.emit("onSfx", "pickup");
+    });
+  }
+
+  startPhaseBoss() {
+    const maxHp = 120 + Math.min(144, (this.phase - 1) * 12);
+    const boss = {
+      id: this.nextId++, x: this.W / 2, y: this.H * .33, r: 43, hp: maxHp, maxHp, isBoss: true,
+      shield: true, marked: false, state: "active", stateT: 0, patience: 1, patienceMs: Infinity,
+      demand: "rna", need: 1, deliveredN: 0, attackIn: 7, seed: 0,
+    };
+    this.boss = boss;
+    this.targets.push(boss);
+    this.heavyImpact(boss.x, boss.y, "#f6a4a8");
+    this.emit("onBoss");
+  }
+
+  bossDelivery(boss, kind) {
+    if (boss.state !== "active") return;
+    if (boss.shield) {
+      if (kind === "exosome") boss.marked = true;
+      if (boss.marked && kind === "ectosome") {
+        boss.shield = false;
+        this.heavyImpact(boss.x, boss.y, "#ffe2a8");
+      } else {
+        this.ripple(boss.x, boss.y, "#d28599", 62);
+        return;
+      }
+    }
+    const combo = this.arcade.success();
+    boss.hp = Math.max(0, boss.hp - 42);
+    this.score += 25 * combo;
+    this.ripple(boss.x, boss.y, "#ffe2a8", 65);
+    this.emit("onSfx", "fuse");
+    if (boss.hp > 0) return;
+    boss.state = "satisfied";
+    boss.stateT = 0;
+    if (this.pinned === boss.id) this.pinned = null;
+    this.phaseSpeedBonus = this.deliveryCheckpoint === null ? 0 :
+      Math.max(0, Math.ceil(this.phaseDur - this.deliveryCheckpoint)) * 4;
+    this.speedTotal += this.phaseSpeedBonus;
+    this.score += this.phaseSpeedBonus;
+    this.vitality = Math.min(100, this.vitality + 4 * this.arcade.buffs.sustain);
+    this.heavyImpact(boss.x, boss.y, "#f1d59f");
+    this.paused = true;
+    this.emit("onPhaseClear", this.phase);
+  }
+
+  attackFromBoss(dt) {
+    const boss = this.boss;
+    if (boss.state !== "active") return;
+    boss.attackIn -= dt;
+    if (boss.attackIn > 0) return;
+    boss.attackIn = 6;
+    this.vitality = Math.max(0, this.vitality - 3);
+    this.arcade.damage();
+    this.pushFloat(this.cell.x, this.cell.y - this.cell.r - 14, "#f5a997", -3);
+    this.heavyImpact(this.cell.x, this.cell.y, "#f5a997");
+    this.emit("onSfx", "fail");
+    if (!this.vitality) this.beginDeath();
   }
 
   updateInvader(dt) {
@@ -2914,7 +3026,7 @@ class EvEngine {
     ctx.save();
     /* scene shake */
     if (this.shakeT > 0) {
-      const m = this.shakeMag * (this.shakeT / 0.45);
+      const m = this.shakeMag * (this.shakeT / .12);
       ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
     }
     if (!this.tissueLight) {
@@ -2948,7 +3060,20 @@ class EvEngine {
     }
 
     /* targets */
-    for (const tg of this.targets) this.drawTarget(ctx, tg, t);
+    for (const tg of this.targets) {
+      if (!tg.isBoss) this.drawTarget(ctx, tg, t);
+      else if (tg.state === "active") {
+        Microscope.drawInvader(ctx, tg.x, tg.y, tg.r, this.phase + 3, tg.hp < tg.maxHp * .55, t);
+        if (tg.shield || tg.id === this.pinned) {
+          ctx.strokeStyle = tg.shield ? "#f1ca98" : "#b5e5db";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, tg.r + 7, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+    this.arcade.draw(ctx, "#d1e6a5");
 
     /* migrasome trails */
     for (const tr of this.trails) this.drawTrail(ctx, tr, t);
@@ -4078,6 +4203,7 @@ class GameHost {
     this.discovery = null;
     this.labCheck = null;
     this.shopOpen = false;
+    this.labChoices = null;
     this.shopTiers = {};
     this.shopRp = 0;
     this.manualPause = false;
@@ -4089,6 +4215,17 @@ class GameHost {
     this.destroyed = false;
 
     this.engine = new EvEngine({
+      dropPosition: () => {
+        const x = this.renderWidth * (.23 + Math.random() * .54);
+        const y = this.renderHeight * (.22 + Math.random() * .56);
+        if (!this.announcedDrop) {
+          this.announcedDrop = true;
+          this.showNotice("catalyst", "science");
+        }
+        return this.worldPoint(this.camera.inverse({ x, y }));
+      },
+      onBoss: () => this.camera.reveal({ x: this.engine.boss.x - (this.engine.W - this.renderWidth) / 2,
+        y: this.engine.boss.y - (this.engine.H - this.renderHeight) / 2 }),
       onToast: (key, tone) => {
         if (key !== "firstDelivery" || this.openingStep !== "pin") this.showNotice(key, tone);
       },
@@ -4122,6 +4259,7 @@ class GameHost {
         this.shopTiers = this.engine.getUpgrades();
         this.shopRp = this.engine.getHud().rp;
         this.shopOpen = true;
+        this.labChoices = this.engine.arcade.offers();
         this.renderModal();
         sfx.phase();
       },
@@ -4137,7 +4275,9 @@ class GameHost {
         this.renderModal();
       },
       onSfx: (name) => {
-        if (name === "bud") sfx.bud("exosome");
+        if (name === "pickup") sfx.pickup();
+        else if (name === "pulse") sfx.pulse();
+        else if (name === "bud") sfx.bud("exosome");
         else if (name === "launch") sfx.launch();
         else if (name === "fuse") sfx.fuse(this.engine.getHud().combo);
         else if (name === "fail") sfx.fail();
@@ -4156,11 +4296,11 @@ class GameHost {
       enabled: () => !this.engine.paused && !this.engine.dying && !this.engine.dead,
       hit: (point) => {
         const { x, y } = this.worldPoint(point);
-        return this.engine.aiming || Boolean(this.engine.targetAt(x, y));
+        return this.engine.arcade.hit({ x, y }, this.dropHitRadius()) || this.engine.aiming || Boolean(this.engine.targetAt(x, y));
       },
       tap: (point) => {
         const { x, y } = this.worldPoint(point);
-        this.engine.pointerDown(x, y);
+        if (!this.engine.collectDrop({ x, y }, this.dropHitRadius())) this.engine.pointerDown(x, y);
         this.hud = this.engine.getHud();
         this.updateHud();
       },
@@ -4267,6 +4407,8 @@ class GameHost {
       if (this.labCheck && !STATE.guideOpen && !document.hidden) this.labTick();
     }, 120);
   }
+
+  dropHitRadius() { return Math.max(20, 20 / this.camera.view.zoom); }
 
   worldPoint(point) {
     return {
@@ -4385,7 +4527,8 @@ class GameHost {
     if (this.modalOpen()) return;
     const lang = STATE.lang;
     const microscope = Microscope.labels(lang);
-    const terms = [["ATP", CELL_FIELD[lang].resource], [microscope.speed, microscope.cellRule],
+    const arcade = Arcade.labels(lang);
+    const terms = [[arcade.shield, arcade.packetNote], ["ATP", CELL_FIELD[lang].resource], [microscope.speed, microscope.cellRule],
       [microscope.fiction, microscope.cellNote], ...PATHWAYS.map((pathway) =>
       [pathway.name[lang].split(" · ")[0], pathway.origin[lang]])];
     this.fieldPanel = GameUI.showPanel({
@@ -4398,6 +4541,10 @@ class GameHost {
   noticeText(key) {
     const copy = Microscope.labels(STATE.lang);
     if (key === "arena") return copy.arena;
+    if (key === "catalyst") {
+      const arcade = Arcade.labels(STATE.lang);
+      return `${arcade.cellDrop} · ${arcade.pickupHint}`;
+    }
     if (key === "mutation") return copy.mutation;
     if (key === "virus") return copy.virus;
     if (key === "tacticalCombo") return `${copy.combo} ×${faNum(this.notice?.combo ?? this.engine.combo, STATE.lang)}`;
@@ -4423,6 +4570,7 @@ class GameHost {
         </div>
         <div class="game-counter"><span class="game-hud__compact-label">${S.hud.score}</span> <bdi dir="ltr" id="hudScore"></bdi></div>
         <span class="game-clock" title="${Microscope.labels(STATE.lang).elapsed}" aria-label="${Microscope.labels(STATE.lang).elapsed}"><bdi dir="ltr" id="cellClock">00:00</bdi></span>
+        <bdi dir="ltr" id="cellArcadeCombo" class="game-arcade-combo" title="${Arcade.labels(STATE.lang).combo}" hidden></bdi>
       </div>
       <div class="cell-utilities game-hud__tools">
         <button type="button" class="game-action game-hud__quiet game-hud__report" id="gReport" aria-controls="cellDossier" aria-expanded="${notesOpen}">${copy.reportButton}</button>
@@ -4453,6 +4601,7 @@ class GameHost {
           <div class="game-counter" data-stat="resource">
             <bdi dir="ltr">${S.hud.atp} <span id="hudAtpTxt"></span></bdi>
           </div>
+          <button type="button" class="game-action game-ultimate" id="cellUltimate">${Arcade.ultimateRing(0)}<span>${Arcade.labels(STATE.lang).cellPulse}</span></button>
           <button type="button" class="game-action game-hud__quiet" popovertarget="hudCargo" id="gCargo">${S.hud.cargo}</button>
           <div class="game-flyout cell-cargo" popover id="hudCargo" aria-label="${S.hud.cargo}">
             <dl>${DEMANDS.map((d) => `<dt>${d.name[STATE.lang]}</dt><dd><bdi dir="ltr" data-cargo="${d.kind}"></bdi></dd>`).join("")}</dl>
@@ -4489,6 +4638,13 @@ class GameHost {
     };
     document.getElementById("gField").onclick = () => this.openFieldGuide();
     document.getElementById("gGuide").onclick = () => { sfx.click(); STATE.guideReturn = "game"; openGuide(); };
+    this.ultimateButton = document.getElementById("cellUltimate");
+    this.ultimateButton.onclick = () => {
+      if (this.engine.useUltimate()) {
+        this.hud = this.engine.getHud();
+        this.updateHud();
+      }
+    };
     document.getElementById("gSfx").onclick = () => toggleSound();
     document.getElementById("gCamera").onclick = () => this.camera.reset();
     this.disposeFullscreen = GameUI.bindFullscreen(document.getElementById("gFullscreen"), {
@@ -4516,6 +4672,18 @@ class GameHost {
     const clock = document.getElementById("cellClock");
     const time = Microscope.time(hud.elapsed);
     if (clock.textContent !== time) clock.textContent = time;
+    const multiplier = document.getElementById("cellArcadeCombo");
+    multiplier.hidden = hud.arcadeCombo < 2;
+    const combo = `×${hud.arcadeCombo}`;
+    if (multiplier.textContent !== combo) multiplier.textContent = combo;
+    Arcade.putUltimate(this.ultimateButton, hud.charge, lang);
+    const bar = document.getElementById("cellBoss");
+    bar.hidden = !hud.boss;
+    const bossMarkup = Arcade.bossBar(hud.boss, lang, "cell");
+    if (this.lastBossMarkup !== bossMarkup) {
+      bar.innerHTML = bossMarkup;
+      this.lastBossMarkup = bossMarkup;
+    }
     const names = this.S.phases.names;
     const name = names[Math.min(hud.phase, names.length) - 1];
     const phase = document.getElementById("hudPhase");
@@ -4582,6 +4750,12 @@ class GameHost {
     let content, wire;
     if (this.discovery !== null) { content = this.discoveryHtml(); wire = this.wireDiscovery; }
     else if (this.labCheck !== null) { content = this.labHtml(); wire = this.wireLab; }
+    else if (this.shopOpen && this.labChoices) {
+      content = `<div class="ev-modal-overlay"><div class="ev-modal game-glass modal-pad">
+        <h3 class="m-title game-lab-heading">${Arcade.labels(STATE.lang).lab}</h3>
+        ${Arcade.labCards(this.labChoices, STATE.lang)}</div></div>`;
+      wire = this.wireArcadeLab;
+    }
     else if (this.shopOpen) { content = this.shopHtml(); wire = this.wireShop; }
     else if (this.manualPause && !this.over) { content = this.pauseHtml(); wire = this.wirePause; }
     else if (this.over !== null) { content = this.summaryHtml(); wire = this.wireSummary; }
@@ -4755,6 +4929,18 @@ class GameHost {
       this.updateHud();
       this.renderModal();
     });
+  }
+
+  wireArcadeLab() {
+    const layer = document.getElementById("modalLayer");
+    for (const card of layer.querySelectorAll("[data-lab-pick]")) {
+      card.onclick = () => {
+        if (!this.engine.arcade.choose(card.dataset.labPick, this.labChoices)) return;
+        this.labChoices = null;
+        sfx.upgrade();
+        this.renderModal();
+      };
+    }
   }
 
   shopHtml() {
