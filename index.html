@@ -4448,18 +4448,22 @@ function renderMenu() {
   const toggleLabel = (label, active) => `${label}<span aria-hidden="true">${active ? S.common.on : S.common.off}</span>`;
   disposeMenuIllustration?.();
   menu.innerHTML = `
-    <div class="notebook-controls">
-      ${languageSelector("btnLangMenu")}
-    </div>
     <div class="delivery-stage">
+      ${languageSelector("btnLangMenu")}
       <h1 class="notebook-title">${S.meta.title}</h1>
       <canvas class="delivery-map" id="openingDeliveryMap" width="960" height="250" aria-hidden="true"></canvas>
       <p class="delivery-task">${copy.task}</p>
-      <button type="button" class="notebook-start bio-cta" id="btnClass">${mission.classStart}</button>
-      <p class="notebook-duration">${mission.classDuration}</p>
-      <button type="button" class="notebook-full" id="btnStart">${mission.start}</button>
-      <p class="notebook-duration">${mission.duration}</p>
-      <button type="button" class="notebook-league" id="menuLeague" aria-haspopup="dialog">${Microscope.labels(lang).league} · ${leagueRows(S).curRank}</button>
+      <div class="notebook-plays">
+        <button type="button" class="notebook-play notebook-play--primary bio-cta" id="btnClass">
+          <span>${mission.classStart}</span><small>${mission.classDuration}</small>
+        </button>
+        <button type="button" class="notebook-play" id="btnStart">
+          <span>${mission.start}</span><small>${mission.duration}</small>
+        </button>
+        <button type="button" class="notebook-play notebook-play--quiet" id="menuLeague" aria-haspopup="dialog">
+          <span>${Microscope.labels(lang).league}</span><small>${leagueRows(S).curRank}</small>
+        </button>
+      </div>
     </div>
     <details class="notebook-options" id="menuOptions"${optionsOpen ? " open" : ""}>
       <summary>${copy.more}</summary>
