@@ -11,6 +11,8 @@
 .delivery-task { color: #304941; font-size: 1.1rem; line-height: 1.65; margin: 0 0 18px; }
 .notebook-start { display: block; min-width: min(100%, 218px); min-height: 52px; padding: 8px 18px; background: #235144; color: #fffaf0; font-size: 1rem; }
 .notebook-start:hover { background: #163d32; }
+.notebook-full { display: block; min-width: min(100%, 218px); min-height: 44px; margin-top: 14px; padding: 8px 18px; color: #235144; font-size: .95rem; text-decoration: underline; text-underline-offset: .18em; }
+.notebook-full:hover { color: #163d32; }
 .notebook-options { max-width: 380px; margin: 10px auto 0; color: #30594c; }
 .notebook-options > summary { width: fit-content; margin-inline: auto; font-size: .92rem; }
 .notebook-options summary { display: list-item; min-height: 44px; padding: 10px 0; cursor: pointer; }

@@ -14,7 +14,6 @@
 <meta property="og:description" content="وزیکول بساز و پیام RNA را به سلول مقصد برسان. یک بازی راهبردی دربارهٔ ارتباط میان سلول‌ها، ساختهٔ سوگند شایسته.">
 <meta property="og:locale" content="fa_IR">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:image" content="https://sogandste.github.io/From-cell-to-cell_game/social-preview.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -325,7 +324,7 @@ svg{display:block}
   font-size:13px;font-weight:800;color:var(--ink2)}
 .apop-card p{margin-top:8px;font-size:12px;line-height:1.9;color:var(--ink3)}
 .scale-wrap{margin-top:24px;overflow-x:auto}
-.scale-wrap svg{min-width:720px;width:100%}
+.scale-wrap svg{min-width:0;width:100%}
 .pillars{margin-top:20px;display:grid;gap:10px}
 .pillar{border-radius:var(--r-2xl);border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);padding:16px}
 .pillar .h{display:flex;align-items:center;gap:10px}
@@ -565,7 +564,7 @@ const FA = {
     courseCta: "دورهٔ آموزشی کارآموز",
     courseComplete: "دوره تکمیل شد!",
     record: "رکورد",
-    v2: "نسخهٔ ۵ · سه‌زبانه: فارسی، English، Français",
+    v2: "نسخهٔ ۵ · فارسی و English",
     titleAlt: "From Cell to Cell",
     brandPill: "بر پایهٔ راهنمای علمی MISEV2023",
     legendTitle: "راهنمای صحنه",
@@ -615,6 +614,14 @@ const FA = {
     blebGift: "بلب‌ایزوم یک sEV هدیه ترشح کرد!",
     engulfed: "وزیکول بلعیده شد!",
     tagged: "اُپسونین چسبید؛ ماکروفاژ در راه است!",
+    cargoMiss: "محموله با نیاز سلول یکی نبود. محتوا تعیین می‌کند پیام برسد یا نه.",
+    cd47: "روپوش CD47: بیگانه‌خوار برگشت و این وزیکول را ندید.",
+    upg_escrt: "توربو ESCRT: نوار ساخت روی سلول زودتر پر می‌شود.",
+    upg_mito: "بانک میتوکندری: نوار ATP سریع‌تر برمی‌گردد.",
+    upg_cd47: "روپوش CD47: بیگانه‌خوار در حلقهٔ سبز برمی‌گردد.",
+    upg_ribo: "ریبوزوم اضافه: خانهٔ بار خالی زودتر پر می‌شود.",
+    upg_misev: "انضباط MISEV: آزمون وقت بیشتری دارد و جواب غلط حیات کم نمی‌کند.",
+    upg_lame: "لامیلیپودیوم: سلول سریع‌تر می‌رود و رد میگراسوم پهن‌تر می‌شود.",
     failed: "یک تقاضا بی‌پاسخ ماند!",
     noAtp: "ATP کافی نداری!",
     noCargo: "موجودی بارِ این نوع خالی است!",
@@ -746,7 +753,7 @@ const FA = {
       logNote: "مقیاس لگاریتمی؛ هر division ده‌برابر",
     },
     misev: {
-      title: "آزمایشگاه MISEV; چهار ستون",
+      title: "آزمایشگاه MISEV: چهار ستون",
       intro: "MISEV (Minimal Information for Studies of Extracellular Vesicles) چک‌لیست انجمن بین‌المللی وزیکول‌های برون‌سلولی (ISEV) برای گزارش درستِ پژوهش‌های EV است. آخرین نسخه MISEV2023 است (منتشرشده ۲۰۲۴). این بازی همان چهار ستون را به مکانیک بازی ترجمه کرده است:",
     },
     hazards: {
@@ -821,7 +828,7 @@ const EN = {
     courseCta: "Trainee course",
     courseComplete: "Course complete!",
     record: "Record",
-    v2: "Version 5 · trilingual: فارسی, English, Français",
+    v2: "Version 5 · فارسی and English",
     titleAlt: "از سلول تا سلول",
     brandPill: "Built on the MISEV2023 framework",
     legendTitle: "Stage legend",
@@ -871,6 +878,14 @@ const EN = {
     blebGift: "The blebbisome secreted a bonus sEV!",
     engulfed: "A vesicle was engulfed!",
     tagged: "An opsonin stuck; the macrophage is coming!",
+    cargoMiss: "The cargo did not match the cell’s need. Content decides whether the message lands.",
+    cd47: "CD47 cloak: the macrophage turned away and missed this vesicle.",
+    upg_escrt: "ESCRT turbo: the build bar on your cell fills sooner.",
+    upg_mito: "Mitochondria bank: the ATP bar refills faster.",
+    upg_cd47: "CD47 cloak: the macrophage turns away inside the green ring.",
+    upg_ribo: "Extra ribosomes: an empty cargo slot refills sooner.",
+    upg_misev: "MISEV discipline: the quiz lasts longer and a wrong answer costs no vitality.",
+    upg_lame: "Lamellipodium: your cell moves faster and the migrasome trail reaches farther.",
     failed: "A demand went unanswered!",
     noAtp: "Not enough ATP!",
     noCargo: "That cargo type is out of stock!",
@@ -924,7 +939,7 @@ const EN = {
   over: {
     title: "Apoptosis…",
     subtitle: "The cell closed its cycle; and every ending begins a scientific report.",
-    report: "Study report; MISEV style",
+    report: "Study report, MISEV style",
     finalScore: "Final score",
     phaseReached: "Phase reached",
     delivered: "Deliveries",
@@ -1643,7 +1658,7 @@ const SIZE_RULER = [
 const REFERENCES = [
   {
     ref: "Welsh JA, et al. “Minimal information for studies of extracellular vesicles (MISEV2023): from basic to advanced approaches.” J Extracell Vesicles 2024 · vol 13 · e12404.",
-    note: { fa: "آخرین نسخهٔ راهنمای MISEV; همین است و بس؛ «MISEV2025» وجود ندارد.", en: "The latest MISEV guideline, full stop; there is no “MISEV2025”.", fr: "La dernière ligne directrice MISEV, point final ; « MISEV2025 » n’existe pas." },
+    note: { fa: "آخرین نسخهٔ راهنمای MISEV همین است و بس. «MISEV2025» وجود ندارد.", en: "This is the latest MISEV guideline. There is no “MISEV2025”.", fr: "La dernière ligne directrice MISEV, point final ; « MISEV2025 » n’existe pas." },
   },
   {
     ref: "Théry C, et al. “Minimal information for studies of extracellular vesicles (MISEV2018).” J Extracell Vesicles 2018 · vol 7 · 1535750.",
@@ -1944,7 +1959,7 @@ const UPGRADES = [
     id: "escrt",
     icon: "escrt",
     name: { fa: "توربو ESCRT", en: "ESCRT turbo", fr: "Turbo ESCRT" },
-    desc: { fa: "سرعت ساخت همهٔ مسیرها +۱۸٪", en: "All pathway build speed +18%", fr: "Vitesse de construction de toutes les voies +18 %" },
+    desc: { fa: "نوار ساخت روی سلول زودتر پر می‌شود", en: "The build bar on your cell fills sooner", fr: "La barre de construction se remplit plus tôt" },
     maxTier: 3,
     cost: [2, 3, 4],
     color: "#6FE6FF",
@@ -1953,7 +1968,7 @@ const UPGRADES = [
     id: "mito",
     icon: "mito",
     name: { fa: "بانک میتوکندری", en: "Mitochondria bank", fr: "Banque de mitochondries" },
-    desc: { fa: "بازسازی ATP +۳۵٪", en: "ATP regeneration +35%", fr: "Régénération d’ATP +35 %" },
+    desc: { fa: "نوار ATP سریع‌تر برمی‌گردد", en: "The ATP bar refills faster", fr: "La barre d’ATP se remplit plus vite" },
     maxTier: 3,
     cost: [2, 3, 4],
     color: "#8FB5FF",
@@ -1962,7 +1977,7 @@ const UPGRADES = [
     id: "cd47",
     icon: "cd47",
     name: { fa: "روپوش CD47", en: "CD47 cloak", fr: "Cape CD47" },
-    desc: { fa: "شعاع کشفِ ماکروفاژ ۳۰٪ کمتر («مرا نخور» واقعی!)", en: "Macrophage detection radius 30% smaller (the real “don’t eat me”!)", fr: "Rayon de détection des macrophages 30 % plus petit (le vrai « ne me mange pas » !)" },
+    desc: { fa: "بیگانه‌خوار در حلقهٔ سبز برمی‌گردد و وزیکول را نمی‌بیند", en: "The macrophage turns away inside the green ring and misses the vesicle", fr: "Le macrophage se détourne dans l’anneau vert" },
     maxTier: 2,
     cost: [3, 4],
     color: "#7FE8C4",
@@ -1971,7 +1986,7 @@ const UPGRADES = [
     id: "ribo",
     icon: "ribo",
     name: { fa: "ریبوزوم‌های اضافه", en: "Extra ribosomes", fr: "Ribosomes supplémentaires" },
-    desc: { fa: "بازسازی بارِ کل انواع +۴۰٪", en: "Cargo regeneration of all kinds +40%", fr: "Régénération de tous les cargos +40 %" },
+    desc: { fa: "خانهٔ بار خالی زودتر دوباره پر می‌شود", en: "An empty cargo slot refills sooner", fr: "Un cargo vide se remplit plus tôt" },
     maxTier: 3,
     cost: [2, 3, 4],
     color: "#C7D6FF",
@@ -1980,7 +1995,7 @@ const UPGRADES = [
     id: "misev",
     icon: "misev",
     name: { fa: "انضباط MISEV", en: "MISEV discipline", fr: "Discipline MISEV" },
-    desc: { fa: "زمان آزمون آزمایشگاه +۵۰٪ و بی‌ضرر شدن پاسخ غلط", en: "Lab check time +50% and wrong answers cost nothing", fr: "Temps du test de labo +50 % et les mauvaises réponses ne coûtent rien" },
+    desc: { fa: "آزمون وقت بیشتری می‌دهد و جواب غلط حیات کم نمی‌کند", en: "The quiz lasts longer and a wrong answer costs no vitality", fr: "Le quiz dure plus longtemps et une mauvaise réponse ne coûte rien" },
     maxTier: 2,
     cost: [2, 3],
     color: "#E4EDFA",
@@ -1989,7 +2004,7 @@ const UPGRADES = [
     id: "lame",
     icon: "lame",
     name: { fa: "لامیلیپودیوم", en: "Lamellipodium", fr: "Lamellipode" },
-    desc: { fa: "سرعت مهاجرت +۳۵٪ و شعاع میگراسوم‌ها +۲۵٪", en: "Migration speed +35% and migrasome radius +25%", fr: "Vitesse de migration +35 % et rayon des migrasomes +25 %" },
+    desc: { fa: "سلول سریع‌تر می‌رود و رد میگراسوم پهن‌تر می‌شود", en: "Your cell moves faster and the migrasome trail reaches farther", fr: "La cellule avance plus vite et la traînée de migrasomes va plus loin" },
     maxTier: 2,
     cost: [2, 3],
     color: "#9BE1FF",
@@ -2045,6 +2060,10 @@ function firstDispatchRecord(route, points = 0) {
 const relayMissionCopy = {
   fa: {
     start: "آغاز مأموریت پیام‌رسانی", duration: "۴ فاز · حدود ۱۰ دقیقه", continuous: "بازی بی‌پایان",
+    classStart: "درس سه‌دقیقه‌ای", classDuration: "یک دور کوتاه · حدود ۳ دقیقه",
+    classStage: "مقصد را لمس کن، بعد با کلید ۱ یک اگزوزوم بساز.",
+    classWin: "پیام رسید", classLoss: "پیام نرسید",
+    classLesson: "اگر محموله با نیاز سلول یکی نباشد، امتیاز کامل نمی‌گیری. در بدن هم محتوای وزیکول تعیین می‌کند سلول مقصد چه پیامی بگیرد.",
     stages: ["پیام‌ها را به سلول‌هایی برسان که نوار انتظارشان رو به پایان است.",
       "ماکروفاژ اگزوزوم را از فاصلهٔ کمتری تشخیص می‌دهد. برای مسیرهای پرخطر از آن استفاده کن.",
       "میدان بزرگ‌تر شد. برای پیدا کردن سلول‌های دور، نما را جابه‌جا کن.",
@@ -2059,6 +2078,10 @@ const relayMissionCopy = {
   },
   en: {
     start: "Start the relay mission", duration: "4 phases · about 10 min", continuous: "Endless mode",
+    classStart: "Three-minute lesson", classDuration: "One short round · about 3 min",
+    classStage: "Tap a destination, then press 1 to build an exosome.",
+    classWin: "Message delivered", classLoss: "Message missed",
+    classLesson: "If the cargo does not match the cell’s need, you do not get full points. In the body, vesicle content also decides what message arrives.",
     stages: ["Deliver to cells whose waiting rings are running out.",
       "Macrophages spot exosomes at a shorter distance. Use them on exposed routes.",
       "The field has expanded. Pan to find distant cells.",
@@ -2073,6 +2096,10 @@ const relayMissionCopy = {
   },
   fr: {
     start: "Lancer la mission relais", duration: "4 phases · environ 10 min", continuous: "Mode infini",
+    classStart: "Leçon de trois minutes", classDuration: "Un tour court · environ 3 min",
+    classStage: "Touche une destination, puis appuie sur 1 pour construire un exosome.",
+    classWin: "Message arrivé", classLoss: "Message manqué",
+    classLesson: "Si le contenu ne correspond pas au besoin de la cellule, le score n’est pas complet.",
     stages: ["Livre les cellules dont l’anneau d’attente se vide.",
       "Le macrophage détecte les exosomes de plus près. Utilise-les sur les trajets exposés.",
       "Le terrain s’élargit. Déplace la vue pour repérer les cellules éloignées.",
@@ -2087,6 +2114,10 @@ const relayMissionCopy = {
   },
 };
 
+const classPhases = [
+  { seconds: 90, spacing: 8, limit: 3, demands: ["rna", "receptor", "growth"] },
+];
+
 const relayPhases = [
   { seconds: 112, spacing: 9, limit: 3, demands: ["rna", "rna", "receptor", "rna", "growth"] },
   { seconds: 119, spacing: 8, limit: 3, demands: ["receptor", "rna", "antigen", "growth"] },
@@ -2100,11 +2131,19 @@ function relayMissionRecord(score) {
   return Math.max(best, score ?? 0);
 }
 
+function classLessonRecord(score) {
+  const best = Number(lsGet("ev-class-lesson-best")) || 0;
+  if (score > best) lsSet("ev-class-lesson-best", String(score));
+  return Math.max(best, score ?? 0);
+}
+
 class EvEngine {
   constructor(events, mission = false) {
     this.ev = events || {};
+    this.classMode = mission === "class";
+    this.plan = this.classMode ? classPhases : relayPhases;
     this.mission = mission ? { order: null, ordersFilled: 0, orderHealth: 0, orderScore: 0,
-      nextOrder: 18, nextTarget: 1, arrivals: 0, phasesCleared: 0 } : null;
+      nextOrder: 18, nextTarget: 1, arrivals: 0, phasesCleared: 0, class: this.classMode } : null;
     this.won = false;
     this.W = 800;
     this.H = 600;
@@ -2149,7 +2188,7 @@ class EvEngine {
     this.arenaExtent = 1;
     this.arenaSector = 0;
     this.invader = null;
-    this.phaseDur = this.mission ? relayPhases[0].seconds : 48;
+    this.phaseDur = this.mission ? this.plan[0].seconds : 48;
     this.labT = 0;
     this.labEvery = 34;
 
@@ -2402,7 +2441,7 @@ class EvEngine {
   startNextPhase() {
     this.phase++;
     this.phaseT = 0;
-    const brief = this.mission ? relayPhases[this.phase - 1] : null;
+    const brief = this.mission ? this.plan[this.phase - 1] : null;
     this.phaseDur = brief?.seconds ?? 75;
     if (brief) {
       this.mission.nextTarget = 1;
@@ -2459,6 +2498,8 @@ class EvEngine {
     this.rp -= cost;
     this.upg[id] = u + 1;
     if (id === "mito") this.atpRegen = 6 * Math.pow(1.35, this.upg.mito);
+    this.ripple(this.cell.x, this.cell.y, "#b7e0c8", 70 + u * 18);
+    this.emit("onToast", "upg_" + id, "science");
     return true;
   }
 
@@ -2855,7 +2896,7 @@ class EvEngine {
     /* new targets keep arriving */
     const activeN = this.targets.filter((t) => !t.order && (t.state === "incoming" || t.state === "active")).length;
     if (this.mission) {
-      const brief = relayPhases[this.phase - 1];
+      const brief = this.plan[this.phase - 1];
       if (!this.boss && this.phaseT < this.phaseDur - 8 && this.phaseT >= this.mission.nextTarget && activeN < brief.limit) {
         this.spawnTarget(brief);
         this.mission.nextTarget = this.phaseT + brief.spacing;
@@ -2952,6 +2993,7 @@ class EvEngine {
           this.score += 30;
           this.pushFloat(tgt.x, tgt.y - tgt.r - 18, "#8B98B4", 30);
           this.ripple(tgt.x, tgt.y, "#8B98B4", 40);
+          this.emit("onToast", "cargoMiss", "science");
         }
       }
     }
@@ -2991,11 +3033,20 @@ class EvEngine {
       let best = null;
       let bestD = 1e9;
       const cdMul = Math.pow(0.7, this.upg.cd47);
+      m.spared = null;
       for (const v of this.vesicles) {
         if (this.mission && v.state === "fusing") continue;
-        const detR = (v.tagged ? 300 : getPathway(v.kind).detectR) * cdMul * (this.mission ? .75 : 1);
+        const baseR = (v.tagged ? 300 : getPathway(v.kind).detectR) * (this.mission ? .75 : 1);
+        const detR = baseR * cdMul;
         const d = _dist(m.x, m.y, v.x, v.y);
         if (d < detR && d < bestD) { bestD = d; best = v; }
+        else if (cdMul < 1 && d < baseR) {
+          m.spared = v.id;
+          if (!v.cloakTold) {
+            v.cloakTold = true;
+            this.emit("onToast", "cd47", "science");
+          }
+        }
       }
       if (best) {
         m.hunt = best.id;
@@ -3053,6 +3104,13 @@ class EvEngine {
     this.comboT -= sdt;
     if (this.comboT <= 0 && this.combo > 0) this.combo = 0;
     this.phaseT += sdt;
+    if (this.classMode && this.phaseT >= this.phaseDur) {
+      this.phaseT = this.phaseDur;
+      this.won = this.delivered >= 1 && this.vitality > 0;
+      this.paused = true;
+      this.emit(this.won ? "onMissionClear" : "onGameOver", this.summary());
+      return;
+    }
     const reachedOpeningGoal = !this.mission && this.phase === 1 && this.phaseDeliveries >= 3;
     if (this.phaseT >= this.phaseDur || reachedOpeningGoal) {
       this.phaseT = Math.min(this.phaseT, this.phaseDur);
@@ -3167,7 +3225,7 @@ class EvEngine {
     this.vitality = Math.min(100, this.vitality + 4 * this.arcade.buffs.sustain + (this.mission ? 12 : 0));
     this.heavyImpact(boss.x, boss.y, "#f1d59f");
     this.paused = true;
-    if (this.mission && ++this.mission.phasesCleared === relayPhases.length) {
+    if (this.mission && ++this.mission.phasesCleared === this.plan.length) {
       this.won = true;
       this.emit("onMissionClear", this.summary());
     } else this.emit("onPhaseClear", this.phase);
@@ -3885,6 +3943,21 @@ class EvEngine {
         ctx.setLineDash([]);
       }
     }
+    if (!hunting && m.spared) {
+      const spared = this.vesicles.find((vv) => vv.id === m.spared);
+      if (spared) {
+        const away = Math.atan2(m.y - spared.y, m.x - spared.x);
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        ctx.rotate(away);
+        ctx.strokeStyle = "rgba(127, 232, 196, 0.95)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, m.r + 10, -0.9, 0.9);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     ctx.restore();
   }
 
@@ -3954,7 +4027,7 @@ function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /*
 
 function loadPersisted() {
   const l = lsGet("ev-lang");
-  if (["fa", "en", "fr"].includes(l)) STATE.lang = l;
+  STATE.lang = l === "en" ? "en" : "fa";
   const hs = parseInt(lsGet("ev-highscore") ?? "0", 10);
   if (hs > 0) STATE.highScore = hs;
   const so = lsGet("ev-sound");
@@ -4309,7 +4382,7 @@ function drawOpeningDelivery(ctx) {
   ctx.stroke();
 }
 
-const GAME_LANGUAGES = { fa: "فارسی", en: "English", fr: "Français" };
+const GAME_LANGUAGES = { fa: "فارسی", en: "English" };
 const LANGUAGE_LABELS = { fa: "زبان بازی", en: "Game language", fr: "Langue du jeu" };
 
 function languageSelector(id) {
@@ -4351,7 +4424,9 @@ function renderMenu() {
       <h1 class="notebook-title">${S.meta.title}</h1>
       <canvas class="delivery-map" id="openingDeliveryMap" width="960" height="250" aria-hidden="true"></canvas>
       <p class="delivery-task">${copy.task}</p>
-      <button type="button" class="notebook-start bio-cta" id="btnStart">${mission.start}</button>
+      <button type="button" class="notebook-start bio-cta" id="btnClass">${mission.classStart}</button>
+      <p class="notebook-duration">${mission.classDuration}</p>
+      <button type="button" class="notebook-full" id="btnStart">${mission.start}</button>
       <p class="notebook-duration">${mission.duration}</p>
     </div>
     <details class="notebook-options" id="menuOptions"${optionsOpen ? " open" : ""}>
@@ -4378,10 +4453,14 @@ function renderMenu() {
       </div>
     </details>`;
   disposeMenuIllustration = GameUI.bindIllustration(document.getElementById("openingDeliveryMap"), 960, 250, drawOpeningDelivery);
-  document.getElementById("btnStart").onclick = (event) => {
+  document.getElementById("btnClass").onclick = (event) => {
     sfx.unlock(); sfx.click(); sfx.setMusic(STATE.musicOn && STATE.soundOn);
-    startRun(true);
+    startRun("class");
     if (event.detail === 0) document.querySelector('#hudPaths [data-kind="exosome"]')?.focus({ preventScroll: true });
+  };
+  document.getElementById("btnStart").onclick = () => {
+    sfx.unlock(); sfx.click(); sfx.setMusic(STATE.musicOn && STATE.soundOn);
+    startRun("mission");
   };
   document.getElementById("btnEndless").onclick = () => {
     sfx.unlock();
@@ -4401,12 +4480,12 @@ function renderMenu() {
 /* ═══════════ GAME HOST ═══════════ */
 let GAME = null;
 
-function startRun(mission = false) {
+function startRun(mode = false) {
   if (GAME) GAME.destroy();
   STATE.runId++;
   STATE.screen = "game";
   showView("game");
-  GAME = new GameHost(mission);
+  GAME = new GameHost(mode);
 }
 
 const CELL_FIELD = {
@@ -4437,8 +4516,9 @@ const CELL_FIELD = {
 };
 
 class GameHost {
-  constructor(mission) {
-    this.mission = mission;
+  constructor(mode) {
+    this.mode = mode === true ? "mission" : mode || "endless";
+    this.mission = this.mode === "mission" || this.mode === "class";
     this.S = STR[STATE.lang];
     this.quizBag = [];
     this.notice = null;
@@ -4512,14 +4592,14 @@ class GameHost {
       },
       onMissionClear: (result) => {
         this.over = result;
-        this.over.best = relayMissionRecord(result.score);
+        this.over.best = this.mode === "class" ? classLessonRecord(result.score) : relayMissionRecord(result.score);
         sfx.phase();
         this.renderModal();
       },
       onGameOver: (s) => {
         this.over = s;
         if (this.mission) {
-          this.over.best = relayMissionRecord();
+          this.over.best = this.mode === "class" ? classLessonRecord() : relayMissionRecord();
           sfx.villainLaugh();
           this.renderModal();
           return;
@@ -4544,7 +4624,7 @@ class GameHost {
         else if (name === "tag") sfx.tag();
         else if (name === "gameover") sfx.gameOver();
       },
-    }, mission);
+    }, this.mission ? this.mode : false);
     this.engine.setLang(STATE.lang);
     this.engine.setFont(this.fontStack());
 
@@ -4699,7 +4779,7 @@ class GameHost {
   }
 
   syncAmbience() {
-    sfx.setAmbience(STATE.musicOn && !this.destroyed && !this.engine.paused ? 64 : 0);
+    sfx.setAmbience(STATE.musicOn && !this.destroyed && !this.engine.paused ? 148 : 0);
   }
 
   renderOpening() {
@@ -4800,8 +4880,9 @@ class GameHost {
     const aiming = this.engine.aiming;
     const opening = this.engine.phase === 1 && !this.engine.boss && !this.engine.choosingFirstDestination();
     const mission = this.mission ? relayMissionCopy[STATE.lang] : null;
+    const stage = this.mode === "class" ? mission.classStage : mission?.stages[this.engine.phase - 1];
     const hint = aiming ? S.hud.aim : mission && !this.engine.boss && !this.engine.choosingFirstDestination() ?
-      mission.stages[this.engine.phase - 1] : opening ? firstDispatchCopy[STATE.lang].mission(faNum(this.engine.phaseDeliveries, STATE.lang)) : "";
+      stage : opening ? firstDispatchCopy[STATE.lang].mission(faNum(this.engine.phaseDeliveries, STATE.lang)) : "";
     const notice = this.notice;
     const noticeText = notice ? this.noticeText(notice.key) : "";
     const phase = this.announcedPhase;
@@ -5036,7 +5117,7 @@ class GameHost {
     const names = this.S.phases.names;
     const name = names[Math.min(hud.phase, names.length) - 1];
     const phase = document.getElementById("hudPhase");
-    phase.textContent = this.mission ? [num(hud.phase), num(relayPhases.length)].join("/") : num(hud.phase);
+    phase.textContent = this.mission ? [num(hud.phase), num(this.engine.plan.length)].join("/") : num(hud.phase);
     phase.title = name;
     const vitality = document.getElementById("hudVital");
     vitality.textContent = `${num(hud.vitality)}%`;
@@ -5478,8 +5559,9 @@ class GameHost {
     const mission = run.mission;
     const S = STR[lang];
     const num = (value) => faNum(value, lang);
+    const total = mission.class ? classPhases.length : relayPhases.length;
     const stats = [
-      [copy.phase, `${num(mission.phasesCleared)}/${num(relayPhases.length)}`],
+      [copy.phase, `${num(mission.phasesCleared)}/${num(total)}`],
       [copy.time, Microscope.time(run.elapsed)],
       [S.hud.vitality, `${num(run.vitality)}%`],
       [S.over.delivered, num(run.delivered)],
@@ -5490,12 +5572,12 @@ class GameHost {
     if (mission.order) stats.push([copy.ordersFilled, num(mission.ordersFilled)], mission.order === "rapid" ?
       [copy.orderHealth, `${num(mission.orderHealth)}%`] : [copy.orderScore, `+${num(mission.orderScore)}`]);
     return `<div class="ev-modal-overlay"><div class="ev-modal game-glass cell-debrief">
-      <header class="cell-debrief-head"><h3>${mission.won ? copy.win : copy.loss}</h3>
+      <header class="cell-debrief-head"><h3>${mission.won ? (mission.class ? copy.classWin : copy.win) : (mission.class ? copy.classLoss : copy.loss)}</h3>
         ${mission.order ? `<p>${copy[mission.order][0]}</p>` : ""}</header>
       ${mission.won ? "" : Microscope.defeatArt(lang)}
       <dl class="game-records">${stats.map(([label, value]) => `<div class="game-stat"><dt>${label}</dt>
         <dd class="game-stat-value"><bdi dir="ltr">${value}</bdi></dd></div>`).join("")}</dl>
-      <p class="game-debrief-note cell-debrief-lesson">${copy.lesson}</p>
+      <p class="game-debrief-note cell-debrief-lesson">${mission.class ? copy.classLesson : copy.lesson}</p>
       <div class="cell-debrief-actions">
         <button class="game-action game-action--primary" id="sumAgain">${copy.retry}</button>
         <button class="game-action" id="sumGuide">${S.common.guide}</button>
@@ -5505,7 +5587,7 @@ class GameHost {
   }
 
   wireSummary() {
-    document.getElementById("sumAgain").addEventListener("click", () => { sfx.click(); startRun(this.mission); });
+    document.getElementById("sumAgain").addEventListener("click", () => { sfx.click(); startRun(this.mode); });
     document.getElementById("sumGuide").addEventListener("click", () => { sfx.click(); STATE.guideReturn = "game"; openGuide(); });
     document.getElementById("sumMenu").addEventListener("click", () => { sfx.click(); this.goMenu(); });
   }
@@ -5863,7 +5945,7 @@ function renderGuide() {
 
 /* ═══════════ global toggles ═══════════ */
 function setLanguage(language) {
-  STATE.lang = language;
+  STATE.lang = language === "en" ? "en" : "fa";
   applyLang();
   sfx.muted = !STATE.soundOn;
   if (GAME) {
