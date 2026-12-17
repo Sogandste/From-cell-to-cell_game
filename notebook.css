@@ -12,6 +12,7 @@
 .notebook-start { display: block; min-width: min(100%, 218px); min-height: 52px; padding: 8px 18px; background: #235144; color: #fffaf0; font-size: 1rem; }
 .notebook-start:hover { background: #163d32; }
 .notebook-full { display: block; min-width: min(100%, 218px); min-height: 44px; margin-top: 14px; padding: 8px 18px; color: #235144; font-size: .95rem; text-decoration: underline; text-underline-offset: .18em; }
+.notebook-league { display: block; min-height: 44px; margin-top: 8px; padding: 8px 0; color: #235144; font-weight: 750; text-align: start; }
 .notebook-full:hover { color: #163d32; }
 .notebook-options { max-width: 380px; margin: 10px auto 0; color: #30594c; }
 .notebook-options > summary { width: fit-content; margin-inline: auto; font-size: .92rem; }

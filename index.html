@@ -4282,21 +4282,39 @@ function courseProgressText() {
   return `${faNum(d, STATE.lang)} ${S.common.ofWord} ${faNum(total, STATE.lang)} ${S.common.lessonWord}`;
 }
 
+function cellLeagueScore() {
+  return Math.max(
+    STATE.highScore,
+    Number(lsGet("cell-research-best")) || 0,
+    Number(lsGet("ev-relay-mission-best")) || 0,
+    Number(lsGet("ev-class-lesson-best")) || 0,
+  );
+}
+function rememberCellScore(score) {
+  if (score > STATE.highScore) {
+    STATE.highScore = score;
+    lsSet("ev-highscore", String(Math.floor(score)));
+  }
+  Microscope.saveScore("cell-research-best", score);
+}
 function leagueRows(S) {
-  const curIdx = S.ranks.reduce((acc, rank, i) => STATE.highScore >= rank.min ? i : acc, 0);
+  const score = cellLeagueScore();
+  const curIdx = S.ranks.reduce((acc, rank, i) => score >= rank.min ? i : acc, 0);
   const rows = [...S.ranks].reverse().map((rank, i) => {
     const isYou = S.ranks.length - 1 - i === curIdx;
     return `<tr${isYou ? ' class="you"' : ""}><td>${rank.label}${isYou ? ` · ${S.menu.leagueYou}` : ""}</td>
       <td class="tnum">${faNum(rank.min, STATE.lang)}${i === 0 ? "+" : ""}</td></tr>`;
   }).join("");
-  const foot = STATE.highScore > 0
-    ? `${S.menu.leagueRecord} · ${faNum(STATE.highScore, STATE.lang)}` : S.menu.leagueNoRecord;
+  const foot = score > 0
+    ? `${S.menu.leagueRecord} · ${faNum(score, STATE.lang)}` : S.menu.leagueNoRecord;
   return { rows, foot, curRank: S.ranks[curIdx].label };
 }
 
 function showCellResearchers() {
-  return Microscope.showResearchers({ locale: STATE.lang, key: "cell-research-best", legacyScore: STATE.highScore,
-    benchmarks: { pasteur: 7200, jenner: 4600, metchnikoff: 2500 } });
+  return Microscope.showResearchers({
+    locale: STATE.lang, key: "cell-research-best", legacyScore: cellLeagueScore(),
+    ranks: STR[STATE.lang].ranks,
+  });
 }
 
 const MENU_DELIVERY = {
@@ -4441,13 +4459,13 @@ function renderMenu() {
       <p class="notebook-duration">${mission.classDuration}</p>
       <button type="button" class="notebook-full" id="btnStart">${mission.start}</button>
       <p class="notebook-duration">${mission.duration}</p>
+      <button type="button" class="notebook-league" id="menuLeague" aria-haspopup="dialog">${Microscope.labels(lang).league} · ${leagueRows(S).curRank}</button>
     </div>
     <details class="notebook-options" id="menuOptions"${optionsOpen ? " open" : ""}>
       <summary>${copy.more}</summary>
       <div class="notebook-reference">
         <button type="button" class="notebook-setting" id="btnEndless">${mission.continuous}</button>
         <button type="button" class="notebook-guide" id="btnGuideMenu">${S.menu.courseCta} <small>${courseProgressText()}</small></button>
-        <button type="button" class="notebook-setting" id="menuLeague" aria-haspopup="dialog">${Microscope.labels(lang).researchers}</button>
         <button type="button" class="notebook-setting" id="btnSfxMenu" aria-pressed="${STATE.soundOn}">${toggleLabel(S.common.sound, STATE.soundOn)}</button>
         <button type="button" class="notebook-setting" id="btnMusicMenu" aria-pressed="${STATE.musicOn}">${toggleLabel(S.common.music, STATE.musicOn)}</button>
         <details class="notebook-science" id="menuScience"${scienceOpen ? " open" : ""}>
@@ -4604,6 +4622,7 @@ class GameHost {
         sfx.phase();
       },
       onMissionClear: (result) => {
+        rememberCellScore(result.score);
         this.over = result;
         this.over.best = this.mode === "class" ? classLessonRecord(result.score) : relayMissionRecord(result.score);
         sfx.phase();
@@ -4612,18 +4631,15 @@ class GameHost {
       onGameOver: (s) => {
         this.over = s;
         if (this.mission) {
+          rememberCellScore(s.score);
           this.over.best = this.mode === "class" ? classLessonRecord() : relayMissionRecord();
           sfx.villainLaugh();
           this.renderModal();
           return;
         }
-        Microscope.saveScore("cell-research-best", s.score);
-        sfx.villainLaugh();
         this.isNewRecord = s.score > STATE.highScore;
-        if (s.score > STATE.highScore) {
-          STATE.highScore = s.score;
-          lsSet("ev-highscore", String(s.score));
-        }
+        rememberCellScore(s.score);
+        sfx.villainLaugh();
         this.renderModal();
       },
       onSfx: (name) => {
@@ -5591,6 +5607,7 @@ class GameHost {
       <dl class="game-records">${stats.map(([label, value]) => `<div class="game-stat"><dt>${label}</dt>
         <dd class="game-stat-value"><bdi dir="ltr">${value}</bdi></dd></div>`).join("")}</dl>
       <p class="game-debrief-note cell-debrief-lesson">${mission.class ? copy.classLesson : copy.lesson}</p>
+      <p class="game-debrief-note">${Microscope.labels(lang).league} · ${leagueRows(S).curRank}</p>
       <div class="cell-debrief-actions">
         <button class="game-action game-action--primary" id="sumAgain">${copy.retry}</button>
         <button class="game-action" id="sumGuide">${S.common.guide}</button>
