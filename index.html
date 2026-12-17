@@ -14,6 +14,7 @@
 <meta property="og:description" content="وزیکول بساز و پیام RNA را به سلول مقصد برسان. یک بازی راهبردی دربارهٔ ارتباط میان سلول‌ها، ساختهٔ سوگند شایسته.">
 <meta property="og:locale" content="fa_IR">
 <meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:image" content="https://sogandste.github.io/From-cell-to-cell_game/social-preview.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -564,7 +565,7 @@ const FA = {
     courseCta: "دورهٔ آموزشی کارآموز",
     courseComplete: "دوره تکمیل شد!",
     record: "رکورد",
-    v2: "نسخهٔ ۵ · فارسی و English",
+    v2: "نسخهٔ ۵ · فارسی، English، Français",
     titleAlt: "From Cell to Cell",
     brandPill: "بر پایهٔ راهنمای علمی MISEV2023",
     legendTitle: "راهنمای صحنه",
@@ -615,6 +616,7 @@ const FA = {
     engulfed: "وزیکول بلعیده شد!",
     tagged: "اُپسونین چسبید؛ ماکروفاژ در راه است!",
     cargoMiss: "محموله با نیاز سلول یکی نبود. محتوا تعیین می‌کند پیام برسد یا نه.",
+    cargoRule: "تحویل درست بود. اگر محموله جور نباشد، امتیاز کامل نمی‌گیری.",
     cd47: "روپوش CD47: بیگانه‌خوار برگشت و این وزیکول را ندید.",
     upg_escrt: "توربو ESCRT: نوار ساخت روی سلول زودتر پر می‌شود.",
     upg_mito: "بانک میتوکندری: نوار ATP سریع‌تر برمی‌گردد.",
@@ -828,7 +830,7 @@ const EN = {
     courseCta: "Trainee course",
     courseComplete: "Course complete!",
     record: "Record",
-    v2: "Version 5 · فارسی and English",
+    v2: "Version 5 · فارسی, English, Français",
     titleAlt: "از سلول تا سلول",
     brandPill: "Built on the MISEV2023 framework",
     legendTitle: "Stage legend",
@@ -879,6 +881,7 @@ const EN = {
     engulfed: "A vesicle was engulfed!",
     tagged: "An opsonin stuck; the macrophage is coming!",
     cargoMiss: "The cargo did not match the cell’s need. Content decides whether the message lands.",
+    cargoRule: "That delivery matched. If the cargo does not match, you do not get full points.",
     cd47: "CD47 cloak: the macrophage turned away and missed this vesicle.",
     upg_escrt: "ESCRT turbo: the build bar on your cell fills sooner.",
     upg_mito: "Mitochondria bank: the ATP bar refills faster.",
@@ -1142,6 +1145,15 @@ const FR = {
     blebGift: "Le blebbisome a sécrété une petite sEV bonus !",
     engulfed: "Une vésicule a été engloutie !",
     tagged: "Une opsonine s’est fixée ; le macrophage arrive !",
+    cargoMiss: "Le contenu ne correspond pas au besoin de la cellule. C’est lui qui décide si le message arrive.",
+    cargoRule: "Livraison correcte. Si le contenu ne correspond pas, le score n’est pas complet.",
+    cd47: "Cape CD47 : le macrophage s’est détourné et n’a pas vu cette vésicule.",
+    upg_escrt: "Turbo ESCRT : la barre de construction se remplit plus tôt.",
+    upg_mito: "Banque de mitochondries : la barre d’ATP revient plus vite.",
+    upg_cd47: "Cape CD47 : le macrophage se détourne dans l’anneau vert.",
+    upg_ribo: "Ribosomes en plus : un cargo vide se remplit plus tôt.",
+    upg_misev: "Discipline MISEV : le quiz dure plus longtemps et une mauvaise réponse ne coûte pas de vitalité.",
+    upg_lame: "Lamellipode : la cellule avance plus vite et la traînée des migrasomes va plus loin.",
     failed: "Une demande est restée sans réponse !",
     noAtp: "Pas assez d’ATP !",
     noCargo: "Ce type de cargo est en rupture de stock !",
@@ -2061,7 +2073,7 @@ const relayMissionCopy = {
   fa: {
     start: "آغاز مأموریت پیام‌رسانی", duration: "۴ فاز · حدود ۱۰ دقیقه", continuous: "بازی بی‌پایان",
     classStart: "درس سه‌دقیقه‌ای", classDuration: "یک دور کوتاه · حدود ۳ دقیقه",
-    classStage: "مقصد را لمس کن، بعد با کلید ۱ یک اگزوزوم بساز.",
+    classStage: "مقصد را لمس کن، بعد دکمهٔ اگزوزوم را بزن. روی صفحه‌کلید همان کلید ۱ است.",
     classWin: "پیام رسید", classLoss: "پیام نرسید",
     classLesson: "اگر محموله با نیاز سلول یکی نباشد، امتیاز کامل نمی‌گیری. در بدن هم محتوای وزیکول تعیین می‌کند سلول مقصد چه پیامی بگیرد.",
     stages: ["پیام‌ها را به سلول‌هایی برسان که نوار انتظارشان رو به پایان است.",
@@ -2079,7 +2091,7 @@ const relayMissionCopy = {
   en: {
     start: "Start the relay mission", duration: "4 phases · about 10 min", continuous: "Endless mode",
     classStart: "Three-minute lesson", classDuration: "One short round · about 3 min",
-    classStage: "Tap a destination, then press 1 to build an exosome.",
+    classStage: "Tap a destination, then tap the exosome button. On a keyboard, that is the 1 key.",
     classWin: "Message delivered", classLoss: "Message missed",
     classLesson: "If the cargo does not match the cell’s need, you do not get full points. In the body, vesicle content also decides what message arrives.",
     stages: ["Deliver to cells whose waiting rings are running out.",
@@ -2097,7 +2109,7 @@ const relayMissionCopy = {
   fr: {
     start: "Lancer la mission relais", duration: "4 phases · environ 10 min", continuous: "Mode infini",
     classStart: "Leçon de trois minutes", classDuration: "Un tour court · environ 3 min",
-    classStage: "Touche une destination, puis appuie sur 1 pour construire un exosome.",
+    classStage: "Touche une destination, puis le bouton exosome. Au clavier, c’est la touche 1.",
     classWin: "Message arrivé", classLoss: "Message manqué",
     classLesson: "Si le contenu ne correspond pas au besoin de la cellule, le score n’est pas complet.",
     stages: ["Livre les cellules dont l’anneau d’attente se vide.",
@@ -2707,7 +2719,8 @@ class EvEngine {
     this.burst(t.x, t.y, info.color, 12, 80);
     this.ripple(t.x, t.y, info.color, t.r + 46);
     this.emit("onSfx", "fuse");
-    this.checkFlag("firstDelivery", this.delivered >= 1, "firstDelivery", "good");
+    this.checkFlag("firstDelivery", this.delivered >= 1 && !this.classMode, "firstDelivery", "good");
+    if (this.classMode && this.delivered === 1) this.emit("onToast", "cargoRule", "science");
     if (isFirstArrival) this.emit("onOpeningArrival");
     this.checkFlag("del10", this.delivered >= 10, "del10", "good");
     this.checkFlag("del25", this.delivered >= 25, "del25", "good");
@@ -4027,7 +4040,7 @@ function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /*
 
 function loadPersisted() {
   const l = lsGet("ev-lang");
-  STATE.lang = l === "en" ? "en" : "fa";
+  STATE.lang = l === "en" || l === "fr" ? l : "fa";
   const hs = parseInt(lsGet("ev-highscore") ?? "0", 10);
   if (hs > 0) STATE.highScore = hs;
   const so = lsGet("ev-sound");
@@ -4382,7 +4395,7 @@ function drawOpeningDelivery(ctx) {
   ctx.stroke();
 }
 
-const GAME_LANGUAGES = { fa: "فارسی", en: "English" };
+const GAME_LANGUAGES = { fa: "فارسی", en: "English", fr: "Français" };
 const LANGUAGE_LABELS = { fa: "زبان بازی", en: "Game language", fr: "Langue du jeu" };
 
 function languageSelector(id) {
@@ -5945,7 +5958,7 @@ function renderGuide() {
 
 /* ═══════════ global toggles ═══════════ */
 function setLanguage(language) {
-  STATE.lang = language === "en" ? "en" : "fa";
+  STATE.lang = language === "en" || language === "fr" ? language : "fa";
   applyLang();
   sfx.muted = !STATE.soundOn;
   if (GAME) {
